@@ -255,6 +255,13 @@ public class EquipmentStand extends Entity {
         pushEntities();
         if (getHurtTime() > 0) setHurtTime(getHurtTime() - 1);
         if (getDamage() > 0.0F) setDamage(getDamage() - 1.0F);
+
+        if (!isClientSide() && shouldConvertToEmptyStand()) {
+            convertToEmptyStand();
+            return;
+        }
+
+        redstoneControl.tick();
     }
 
     // -- Hurt
@@ -276,10 +283,9 @@ public class EquipmentStand extends Entity {
                 }
             }
 
-            @Nullable EquipmentStand equipmentStand = convertTo(Exposure.EntityTypes.EQUIPMENT_STAND.get());
+            @Nullable EquipmentStand equipmentStand = convertToEmptyStand();
             if (equipmentStand == null) return true;
             if (source.isCreativePlayer()) return true; // Prevent discard at the same hit as removing the camera
-
             return equipmentStand.hurt(source, 1.0f); // 1.0f prevents immediate breaking, but makes the stand shake
         }
 
@@ -291,13 +297,7 @@ public class EquipmentStand extends Entity {
             gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
             playHitSound();
 
-            //TODO: breaking in creative looks weird (immediately disappear).
-            // Armor Stand should behave the same. But maybe we could do better?
-            if (source.isCreativePlayer()) {
-                discard();
-                showBreakingParticles();
-                playBreakSound();
-            } else if (getDamage() > 10.0F) {
+            if (getDamage() > 10.0F || source.isCreativePlayer()) {
                 destroy(source);
                 showBreakingParticles();
                 playBreakSound();
@@ -314,12 +314,12 @@ public class EquipmentStand extends Entity {
     }
 
     public void destroy(DamageSource source) {
-        destroy(getDropItem());
+        destroy(source.isCreativePlayer() ? null : getDropItem());
     }
 
-    public void destroy(Item droppedItem) {
+    public void destroy(@Nullable Item droppedItem) {
         kill();
-        if (level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (droppedItem != null && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             ItemStack droppedStack = new ItemStack(droppedItem);
             droppedStack.set(DataComponents.CUSTOM_NAME, getCustomName());
             spawnAtLocation(droppedStack, 0.5f);
@@ -331,6 +331,10 @@ public class EquipmentStand extends Entity {
             serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()),
                   getX(), getY(0.25f), getZ(), 6, (getBbWidth() / 6.0F), (getBbHeight() / 6.0F), (getBbWidth() / 6.0F), 0.05);
         }
+    }
+
+    protected boolean shouldConvertToEmptyStand() {
+        return false;
     }
 
     @Nullable
@@ -350,12 +354,20 @@ public class EquipmentStand extends Entity {
 
         level().addFreshEntity(stand);
         if (isPassenger()) {
-            Entity entity = getVehicle();
+            Entity vehicle = getVehicle();
             stopRiding();
-            stand.startRiding(entity, true);
+            stand.startRiding(vehicle, true);
         }
 
         discard();
+        return stand;
+    }
+
+    protected @Nullable EquipmentStand convertToEmptyStand() {
+        @Nullable EquipmentStand stand = convertTo(Exposure.EntityTypes.EQUIPMENT_STAND.get());
+        if (stand != null) {
+            stand.setRot(0, 0);
+        }
         return stand;
     }
 
@@ -382,11 +394,10 @@ public class EquipmentStand extends Entity {
                 return InteractionResult.FAIL;
             }
 
-            cameraStand.setCamera(itemInHand);
-            player.setItemInHand(hand, ItemStack.EMPTY);
+            cameraStand.setCamera(itemInHand.split(1));
 
             //TODO: move to onItemPlaced(player, hand)
-            cameraStand.setYRot(Mth.wrapDegrees(player.getYRot()));
+            cameraStand.setRot(player.getYRot(), player.getXRot());
             if (!isClientSide()) {
                 cameraStand.playItemSetSound();
                 cameraStand.syncRotationToClients();
@@ -396,18 +407,41 @@ public class EquipmentStand extends Entity {
             return InteractionResult.SUCCESS;
         }
 
+        if (itemInHand.is(Exposure.Tags.Items.FLASHES)) {
+            @Nullable FlashStand flashStand = convertTo(Exposure.EntityTypes.FLASH_STAND.get());
+            if (flashStand == null) {
+                LOGGER.error("Failed to convert Equipment Stand into a Flash Stand.");
+                return InteractionResult.FAIL;
+            }
+
+            flashStand.setItem(itemInHand.split(1));
+
+            //TODO: move to onItemPlaced(player, hand)
+            flashStand.setRot(player.getYRot(), player.getXRot());
+            if (!isClientSide()) {
+                flashStand.playItemSetSound();
+            }
+
+            return InteractionResult.SUCCESS;
+        }
+
         return InteractionResult.PASS;
     }
 
     protected InteractionResult handleSneakingInteraction(Player player, InteractionHand hand) {
-        return InteractionResult.PASS;
+        return handleRegularInteraction(player, hand);
     }
 
-    public void activate() {
+    public boolean activate(@Nullable Player player) {
+        return false;
     }
 
-    public void activateByRedstone() {
-        activate();
+    public boolean activate() {
+        return activate(null);
+    }
+
+    public boolean activateByRedstone() {
+        return activate();
     }
 
     // -- Save/Load

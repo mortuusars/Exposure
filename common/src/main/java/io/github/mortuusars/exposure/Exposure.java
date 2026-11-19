@@ -31,6 +31,7 @@ import io.github.mortuusars.exposure.world.entity.GlassPhotographFrame;
 import io.github.mortuusars.exposure.world.entity.PhotographFrame;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.entity.stand.EquipmentStand;
+import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
 import io.github.mortuusars.exposure.world.inventory.*;
 import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -436,7 +437,7 @@ public class Exposure {
 
         public static final Supplier<EntityType<EquipmentStand>> EQUIPMENT_STAND = REGISTRAR.entityType("equipment_stand",
               EquipmentStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.7f, 1.6f)
+                    .sized(0.7f, 1.40625f)
                     .updateInterval(3)
                     .eyeHeight(1.40625f));
 
@@ -445,6 +446,12 @@ public class Exposure {
                         .sized(0.7f, 1.6f)
                         .updateInterval(3)
                         .eyeHeight(1.40625f));
+
+        public static final Supplier<EntityType<FlashStand>> FLASH_STAND = REGISTRAR.entityType("flash_stand",
+              FlashStand::new, MobCategory.MISC, false, builder -> builder
+                    .sized(0.7f, 1.6f)
+                    .updateInterval(3)
+                    .eyeHeight(1.40625f));
 
         static void init() {
         }

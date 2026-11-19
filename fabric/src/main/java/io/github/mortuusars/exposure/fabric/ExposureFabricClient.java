@@ -5,9 +5,7 @@ import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
 import io.github.mortuusars.exposure.client.gui.tooltip.CameraStandTooltip;
 import io.github.mortuusars.exposure.client.input.Keyboard;
-import io.github.mortuusars.exposure.client.render.CameraStandRenderer;
-import io.github.mortuusars.exposure.client.render.EquipmentStandRenderer;
-import io.github.mortuusars.exposure.client.render.GlassPhotographFrameEntityRenderer;
+import io.github.mortuusars.exposure.client.render.*;
 import io.github.mortuusars.exposure.fabric.resources.ExposureFabricClientReloadListener;
 import io.github.mortuusars.exposure.client.gui.tooltip.PhotographClientTooltip;
 import io.github.mortuusars.exposure.client.gui.screen.ItemRenameScreen;
@@ -16,7 +14,6 @@ import io.github.mortuusars.exposure.client.gui.screen.album.AlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.LecternAlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.camera.CameraAttachmentsScreen;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
-import io.github.mortuusars.exposure.client.render.PhotographFrameEntityRenderer;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -57,6 +54,7 @@ public class ExposureFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(Exposure.EntityTypes.CLEAR_PHOTOGRAPH_FRAME.get(), GlassPhotographFrameEntityRenderer::new);
         EntityRendererRegistry.register(Exposure.EntityTypes.EQUIPMENT_STAND.get(), EquipmentStandRenderer::new);
         EntityRendererRegistry.register(Exposure.EntityTypes.CAMERA_STAND.get(), CameraStandRenderer::new);
+        EntityRendererRegistry.register(Exposure.EntityTypes.FLASH_STAND.get(), FlashStandRenderer::new);
 
         TooltipComponentCallback.EVENT.register(data -> data instanceof PhotographTooltip photographTooltip
                 ? new PhotographClientTooltip(photographTooltip) : null);

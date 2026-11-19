@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import io.github.mortuusars.exposure.*;
 import io.github.mortuusars.exposure.data.*;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundShutterOpenedPacket;
+import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
 import io.github.mortuusars.exposure.world.entity.stand.FlashStandFunctionality;
 import io.github.mortuusars.mortaar.util.color.Color;
 import io.github.mortuusars.mortaar.client.Minecrft;
@@ -704,19 +705,19 @@ public class CameraItem extends Item {
         int lightLevel = LevelUtil.getLightLevelAt(level, entity.blockPosition());
         boolean flashFired = getFlash().isAvailable(stack)
               && getFlash().shouldFire(stack, lightLevel)
-              && getFlash().fire(holder, level, stack);
+              && getFlash().fire(level, entity.position(), entity.getLookAngle(), executingPlayer, entity);
 
-//        if (flashFired) {
-//            level.getEntitiesOfClass(CameraStand.class, new AABB(holder.asHolderEntity().blockPosition()).inflate(16))
-//                  .forEach(stand -> {
-//                      if (stand != holder.asHolderEntity()
-//                            && stand.getItemFunctionality() instanceof FlashStandFunctionality flashFunctionality
-//                            && flashFunctionality.isDetecting()) {
-//                          stand.activate();
-//                      }
-//                  });
-//        }
-//
+        if (flashFired) {
+            executingPlayer.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get());
+            BlockPos searchCenter = BlockPos.containing(entity.position().add(entity.getLookAngle().scale(8)));
+            level.getEntitiesOfClass(FlashStand.class, new AABB(searchCenter).inflate(8))
+                  .forEach(stand -> {
+                      if (stand.activate(executingPlayer)) {
+                          executingPlayer.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get());
+                      }
+                  });
+        }
+
 //        if (true)
 //            return;
 

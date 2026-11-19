@@ -248,30 +248,12 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
             return InteractionResult.SUCCESS;
         }
 
-//        if (getCamera().isEmpty() && !handStack.isEmpty()) {
-//            setCamera(handStack);
-//            player.setItemInHand(hand, ItemStack.EMPTY);
-//
-//            if (!isClientSide()) {
-//                playItemSetSound();
-//            }
-//
-//            // Set initial camera direction.
-//            if (getYRot() == 0 && getXRot() == 0) { // If rotations are at 0 - player likely hasn't chosen a direction yet.
-//                setYRot(Mth.wrapDegrees(player.getYRot()));
-//                if (!isClientSide()) {
-//                    syncRotationToClients();
-//                }
-//            }
-//
-//            return InteractionResult.SUCCESS;
-//        }
-
         return !player.isSecondaryUseActive()
               ? handleRegularInteraction(player, hand)
               : handleSneakingInteraction(player, hand);
     }
 
+    @Override
     protected @NotNull InteractionResult handleRegularInteraction(Player player, InteractionHand hand) {
         if (PlatformHelper.isCreateDeployer(player, hand)) {
             return Config.Server.CREATE_DEPLOYER_STAND_HOTSWAP.get()
@@ -283,6 +265,7 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
         return InteractionResult.CONSUME; // To not cause arm swing, which causes viewfinder use/attack animation.
     }
 
+    @Override
     protected InteractionResult handleSneakingInteraction(Player player, InteractionHand hand) {
         if (isOnCooldown()) return InteractionResult.FAIL;
         if (!(getCamera().getItem() instanceof CameraItem cameraItem)) return InteractionResult.PASS;
@@ -420,19 +403,18 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
         }
     }
 
-    public void activate() {
+    @Override
+    public boolean activate() {
         if (!isOnCooldown() && !isMalfunctioned() && getCamera().getItem() instanceof CameraItem cameraItem) {
             getPlayerExecutingExposure()
-                  .filter(player -> !shouldMalfunction(player))
+                  .filter(playa -> !shouldMalfunction(playa))
                   .ifPresentOrElse(
-                        player -> cameraItem.release(this, getCamera()),
+                        playa -> cameraItem.release(this, getCamera()),
                         this::malfunction);
             forceUpdate();
+            return true;
         }
-    }
-
-    public void activateByRedstone() {
-        activate();
+        return false;
     }
 
     protected boolean shouldMalfunction(Player player) {
@@ -487,57 +469,6 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
         }
     }
 
-    // -- Hurt
-
-//    @Override
-//    public boolean hurt(DamageSource source, float amount) {
-//        if (isRemoved()) return true;
-//        if (isInvulnerableTo(source)) return false;
-//
-//
-//
-//        markHurt();
-//
-//        if (!getCamera().isEmpty()) {
-//            if (!isClientSide()) {
-//                @Nullable ItemEntity itemEntity = spawnAtLocation(getCamera(), getEyeHeight());
-//                if (itemEntity != null) {
-//                    itemEntity.setPickUpDelay(5);
-//                }
-//                playCameraRemoveSound();
-//            }
-//            setCamera(ItemStack.EMPTY);
-//
-//            if (source.isCreativePlayer()) {
-//                return true; // Prevent discard at the same hit as removing the camera.
-//            }
-//
-//            amount = 1.0f; // Prevent one-hit harvesting.
-//        }
-//
-//        if (!isClientSide()) {
-//            setHurtDirection(-getHurtDirection());
-//            setHurtTime(10);
-//            markHurt();
-//            setDamage(getDamage() + amount * 10.0F);
-//            gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
-//            playHitSound();
-//
-//            if (source.isCreativePlayer()) {
-//                discard();
-//                showBreakingParticles();
-//                playBreakSound();
-//            } else if (getDamage() > 10.0F) {
-//                destroy(source);
-//                showBreakingParticles();
-//                playBreakSound();
-//            }
-//
-//        }
-//
-//        return true;
-//    }
-
     protected void showRepairingParticles() {
         if (this.level() instanceof ServerLevel) {
             ((ServerLevel) this.level())
@@ -553,6 +484,11 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
                         0.05
                   );
         }
+    }
+
+    @Override
+    protected boolean shouldConvertToEmptyStand() {
+        return getCamera().isEmpty();
     }
 
     // --

@@ -11,10 +11,7 @@ import io.github.mortuusars.exposure.client.gui.screen.album.AlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.LecternAlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.camera.CameraAttachmentsScreen;
 import io.github.mortuusars.exposure.client.gui.screen.LightroomScreen;
-import io.github.mortuusars.exposure.client.render.CameraStandRenderer;
-import io.github.mortuusars.exposure.client.render.EquipmentStandRenderer;
-import io.github.mortuusars.exposure.client.render.GlassPhotographFrameEntityRenderer;
-import io.github.mortuusars.exposure.client.render.PhotographFrameEntityRenderer;
+import io.github.mortuusars.exposure.client.render.*;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import net.neoforged.api.distmarker.Dist;
@@ -53,6 +50,7 @@ public class NeoForgeClientEvents {
             event.registerEntityRenderer(Exposure.EntityTypes.CLEAR_PHOTOGRAPH_FRAME.get(), GlassPhotographFrameEntityRenderer::new);
             event.registerEntityRenderer(Exposure.EntityTypes.EQUIPMENT_STAND.get(), EquipmentStandRenderer::new);
             event.registerEntityRenderer(Exposure.EntityTypes.CAMERA_STAND.get(), CameraStandRenderer::new);
+            event.registerEntityRenderer(Exposure.EntityTypes.FLASH_STAND.get(), FlashStandRenderer::new);
         }
 
         @SubscribeEvent

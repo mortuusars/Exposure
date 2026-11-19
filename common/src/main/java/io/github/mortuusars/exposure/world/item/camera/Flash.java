@@ -6,11 +6,13 @@ import io.github.mortuusars.exposure.world.entity.CameraHolder;
 import io.github.mortuusars.exposure.world.sound.Sound;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -74,10 +76,8 @@ public class Flash {
 //        return true;
 //    }
 
-    public boolean fire(CameraHolder holder, ServerLevel level, ItemStack stack) {
-        Entity entity = holder.asHolderEntity();
-
-        @Nullable BlockPos flashPosition = findPosition(holder);
+    public boolean fire(ServerLevel level, Vec3 origin, Vec3 direction, @Nullable ServerPlayer owner, @Nullable Entity entity) {
+        @Nullable BlockPos flashPosition = findPosition(level, origin);
         if (flashPosition == null) {
             return false;
         }
@@ -86,13 +86,14 @@ public class Flash {
                 .setValue(FlashBlock.WATERLOGGED, level.getFluidState(flashPosition)
                         .isSourceOfType(Fluids.WATER)), Block.UPDATE_ALL_IMMEDIATE);
 
-        Sound.play(entity, getSound(), entity.getSoundSource());
+        level.playSound(null, origin.x(), origin.y(), origin.z(), getSound(),
+              entity != null ? entity.getSoundSource() : SoundSource.NEUTRAL);
 
-        entity.gameEvent(GameEvent.PRIME_FUSE);
-        holder.getServerPlayerAwardedForExposure().ifPresent(player -> player.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get()));
+        if (entity != null) {
+            entity.gameEvent(GameEvent.PRIME_FUSE);
+        }
 
-        sendParticlesToOtherPlayers(holder, level);
-
+        sendParticlesToOtherPlayers(level, origin.add(direction.scale(0.8)), owner);
         return true;
     }
 
@@ -134,15 +135,14 @@ public class Flash {
 //        return positions;
 //    }
 
-    protected @Nullable BlockPos findPosition(CameraHolder holder) {
-        Entity entity = holder.asHolderEntity();
-        BlockPos headPos = BlockPos.containing(entity.getEyePosition());;
-        if (isPositionSuitable(entity.level(), headPos))
-            return headPos;
+    protected @Nullable BlockPos findPosition(Level level, Vec3 origin) {
+        BlockPos originPos = BlockPos.containing(origin);
+        if (isPositionSuitable(level, originPos))
+            return originPos;
         else {
             for (Direction direction : Direction.values()) {
-                BlockPos relative = headPos.relative(direction);
-                if (isPositionSuitable(entity.level(), relative)) {
+                BlockPos relative = originPos.relative(direction);
+                if (isPositionSuitable(level, relative)) {
                     return relative;
                 }
             }
@@ -157,13 +157,9 @@ public class Flash {
 
     // --
 
-    protected void sendParticlesToOtherPlayers(CameraHolder holder, ServerLevel level) {
-        Vec3 pos = getFlashEffectsPosition(holder);
-
-        @Nullable ServerPlayer executingPlayer = holder.getServerPlayerExecutingExposure().orElse(null);
-
+    protected void sendParticlesToOtherPlayers(ServerLevel level, Vec3 pos, @Nullable ServerPlayer owner) {
         level.players().stream()
-                .filter(player -> !player.equals(executingPlayer) && player.distanceTo(holder.asHolderEntity()) < 128)
+                .filter(player -> !player.equals(owner) && pos.distanceTo(player.position()) < 128)
                 .forEach(player -> {
                     level.sendParticles(player, ParticleTypes.FLASH, false,
                             pos.x, pos.y, pos.z, 0, 0, 0, 0, 0);
