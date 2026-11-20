@@ -32,6 +32,7 @@ import io.github.mortuusars.exposure.world.entity.PhotographFrame;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.entity.stand.EquipmentStand;
 import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
+import io.github.mortuusars.exposure.world.entity.stand.TelescopeStand;
 import io.github.mortuusars.exposure.world.inventory.*;
 import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -112,11 +113,12 @@ public class Exposure {
         Register.serverboundPacket(ServerboundInterplanarProjectionFinishedPacket.TYPE, ServerboundInterplanarProjectionFinishedPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundExposureDataPacket.TYPE, ServerboundExposureDataPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundCameraStandTurnPacket.TYPE, ServerboundCameraStandTurnPacket.STREAM_CODEC);
+        Register.serverboundPacket(ServerboundTelescopeStandTurnPacket.TYPE, ServerboundTelescopeStandTurnPacket.STREAM_CODEC);
 
         Register.clientboundPacket(ClientboundActiveCameraRemovePacket.TYPE, ClientboundActiveCameraRemovePacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundActiveCameraInHandSetPacket.TYPE, ClientboundActiveCameraInHandSetPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundActiveCameraOnStandSetPacket.TYPE, ClientboundActiveCameraOnStandSetPacket.STREAM_CODEC);
-        Register.clientboundPacket(ClientboundCameraStandSetRotationsPacket.TYPE, ClientboundCameraStandSetRotationsPacket.STREAM_CODEC);
+        Register.clientboundPacket(ClientboundEquipmentStandSyncRotationsPacket.TYPE, ClientboundEquipmentStandSyncRotationsPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundCameraStandStopControllingPacket.TYPE, ClientboundCameraStandStopControllingPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundShaderApplyPacket.TYPE, ClientboundShaderApplyPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundClearRenderingCachePacket.TYPE, ClientboundClearRenderingCachePacket.STREAM_CODEC);
@@ -149,19 +151,19 @@ public class Exposure {
 
     public static class Blocks {
         public static final Supplier<LightroomBlock> LIGHTROOM = REGISTRAR.block("lightroom",
-                () -> new LightroomBlock(BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.COLOR_BROWN)
-                        .strength(2.5f)
-                        .sound(SoundType.WOOD)));
+              () -> new LightroomBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(2.5f)
+                    .sound(SoundType.WOOD)));
 
         public static final Supplier<FlashBlock> FLASH = REGISTRAR.block("flash",
-                () -> new FlashBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.AIR)
-                        .strength(-1.0F, 3600000.8F)
-                        .noLootTable()
-                        .mapColor(MapColor.NONE)
-                        .noOcclusion()
-                        .noCollission()
-                        .lightLevel(state -> 15)));
+              () -> new FlashBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.AIR)
+                    .strength(-1.0F, 3600000.8F)
+                    .noLootTable()
+                    .mapColor(MapColor.NONE)
+                    .noOcclusion()
+                    .noCollission()
+                    .lightLevel(state -> 15)));
 
         static void init() {
         }
@@ -169,7 +171,7 @@ public class Exposure {
 
     public static class BlockEntityTypes {
         public static final Supplier<BlockEntityType<LightroomBlockEntity>> LIGHTROOM =
-                REGISTRAR.blockEntityType("lightroom", () -> REGISTRAR.newBlockEntityType(LightroomBlockEntity::new, Blocks.LIGHTROOM.get()));
+              REGISTRAR.blockEntityType("lightroom", () -> REGISTRAR.newBlockEntityType(LightroomBlockEntity::new, Blocks.LIGHTROOM.get()));
 
         static void init() {
         }
@@ -177,82 +179,82 @@ public class Exposure {
 
     public static class Items {
         public static final Supplier<CameraItem> CAMERA = REGISTRAR.item("camera",
-                () -> new CameraItem(new Item.Properties()
-                        .stacksTo(1)
-                        .component(DataComponents.CAMERA_ACTIVE, false)));
+              () -> new CameraItem(new Item.Properties()
+                    .stacksTo(1)
+                    .component(DataComponents.CAMERA_ACTIVE, false)));
 
         public static final Supplier<FilmRollItem> BLACK_AND_WHITE_FILM = REGISTRAR.item("black_and_white_film",
-                () -> new FilmRollItem(ExposureType.BLACK_AND_WHITE, FilmRollItem.BAR_BLACK_AND_WHITE,
-                        new Item.Properties()
-                                .stacksTo(16)));
+              () -> new FilmRollItem(ExposureType.BLACK_AND_WHITE, FilmRollItem.BAR_BLACK_AND_WHITE,
+                    new Item.Properties()
+                          .stacksTo(16)));
 
         public static final Supplier<FilmRollItem> COLOR_FILM = REGISTRAR.item("color_film",
-                () -> new FilmRollItem(ExposureType.COLOR, FilmRollItem.BAR_COLOR,
-                        new Item.Properties()
-                                .stacksTo(16)));
+              () -> new FilmRollItem(ExposureType.COLOR, FilmRollItem.BAR_COLOR,
+                    new Item.Properties()
+                          .stacksTo(16)));
 
         public static final Supplier<FilmRollItem> HIGH_SENSITIVITY_BLACK_AND_WHITE_FILM = REGISTRAR.item("high_sensitivity_black_and_white_film",
-                () -> new FilmRollItem(ExposureType.BLACK_AND_WHITE, FilmRollItem.BAR_BLACK_AND_WHITE,
-                        new Item.Properties()
-                                .component(DataComponents.FILM_STYLE, FilmStyle.create()
-                                        .withSensitivity(2f)
-                                        .withNoise(0.065f))
-                                .stacksTo(16)));
+              () -> new FilmRollItem(ExposureType.BLACK_AND_WHITE, FilmRollItem.BAR_BLACK_AND_WHITE,
+                    new Item.Properties()
+                          .component(DataComponents.FILM_STYLE, FilmStyle.create()
+                                .withSensitivity(2f)
+                                .withNoise(0.065f))
+                          .stacksTo(16)));
 
         public static final Supplier<FilmRollItem> HIGH_SENSITIVITY_COLOR_FILM = REGISTRAR.item("high_sensitivity_color_film",
-                () -> new FilmRollItem(ExposureType.COLOR, FilmRollItem.BAR_COLOR,
-                        new Item.Properties()
-                                .component(DataComponents.FILM_STYLE, FilmStyle.create()
-                                        .withSensitivity(2f)
-                                        .withNoise(0.065f))
-                                .stacksTo(16)));
+              () -> new FilmRollItem(ExposureType.COLOR, FilmRollItem.BAR_COLOR,
+                    new Item.Properties()
+                          .component(DataComponents.FILM_STYLE, FilmStyle.create()
+                                .withSensitivity(2f)
+                                .withNoise(0.065f))
+                          .stacksTo(16)));
 
         public static final Supplier<DevelopedFilmItem> DEVELOPED_BLACK_AND_WHITE_FILM = REGISTRAR.item("developed_black_and_white_film",
-                () -> new DevelopedFilmItem(ExposureType.BLACK_AND_WHITE, new Item.Properties()
-                        .stacksTo(1)));
+              () -> new DevelopedFilmItem(ExposureType.BLACK_AND_WHITE, new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<DevelopedFilmItem> DEVELOPED_COLOR_FILM = REGISTRAR.item("developed_color_film",
-                () -> new DevelopedFilmItem(ExposureType.COLOR, new Item.Properties()
-                        .stacksTo(1)));
+              () -> new DevelopedFilmItem(ExposureType.COLOR, new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<PhotographItem> PHOTOGRAPH = REGISTRAR.item("photograph",
-                () -> new PhotographItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new PhotographItem(new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<ChromaticSheetItem> CHROMATIC_SHEET = REGISTRAR.item("chromatic_sheet",
-                () -> new ChromaticSheetItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new ChromaticSheetItem(new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<PhotographItem> AGED_PHOTOGRAPH = REGISTRAR.item("aged_photograph",
-                () -> new AgedPhotographItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new AgedPhotographItem(new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<InterplanarProjectorItem> INTERPLANAR_PROJECTOR = REGISTRAR.item("interplanar_projector",
-                () -> new InterplanarProjectorItem(new Item.Properties()));
+              () -> new InterplanarProjectorItem(new Item.Properties()));
         public static final Supplier<BrokenInterplanarProjectorItem> BROKEN_INTERPLANAR_PROJECTOR = REGISTRAR.item("broken_interplanar_projector",
-                () -> new BrokenInterplanarProjectorItem(new Item.Properties()));
+              () -> new BrokenInterplanarProjectorItem(new Item.Properties()));
 
         public static final Supplier<StackedPhotographsItem> STACKED_PHOTOGRAPHS = REGISTRAR.item("stacked_photographs",
-                () -> new StackedPhotographsItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new StackedPhotographsItem(new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<AlbumItem> ALBUM = REGISTRAR.item("album",
-                () -> new AlbumItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new AlbumItem(new Item.Properties()
+                    .stacksTo(1)));
         public static final Supplier<SignedAlbumItem> SIGNED_ALBUM = REGISTRAR.item("signed_album",
-                () -> new SignedAlbumItem(new Item.Properties()
-                        .stacksTo(1)));
+              () -> new SignedAlbumItem(new Item.Properties()
+                    .stacksTo(1)));
 
         public static final Supplier<PhotographFrameItem> PHOTOGRAPH_FRAME = REGISTRAR.item("photograph_frame",
-                () -> new PhotographFrameItem(new Item.Properties()));
+              () -> new PhotographFrameItem(new Item.Properties()));
         public static final Supplier<GlassPhotographFrameItem> CLEAR_PHOTOGRAPH_FRAME = REGISTRAR.item("glass_photograph_frame",
-                () -> new GlassPhotographFrameItem(new Item.Properties()));
+              () -> new GlassPhotographFrameItem(new Item.Properties()));
 
         public static final Supplier<EquipmentStandItem> EQUIPMENT_STAND = REGISTRAR.item("equipment_stand",
-                () -> new EquipmentStandItem(new Item.Properties()));
+              () -> new EquipmentStandItem(new Item.Properties()));
 
         public static final Supplier<BlockItem> LIGHTROOM = REGISTRAR.item("lightroom",
-                () -> new BlockItem(Blocks.LIGHTROOM.get(), new Item.Properties()));
+              () -> new BlockItem(Blocks.LIGHTROOM.get(), new Item.Properties()));
 
         static void init() {
         }
@@ -260,28 +262,28 @@ public class Exposure {
 
     public static class CreativeTabs {
         public static final Supplier<CreativeModeTab> EXPOSURE = REGISTRAR.creativeTab("exposure", () ->
-                CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                        .title(Component.translatable("itemGroup.exposure.exposure"))
-                        .icon(() -> new ItemStack(Items.CAMERA.get()))
-                        .displayItems((params, output) -> {
-                            output.accept(Items.CAMERA.get());
-                            output.accept(Items.EQUIPMENT_STAND.get());
-                            output.accept(Items.INTERPLANAR_PROJECTOR.get());
-                            output.accept(Items.BLACK_AND_WHITE_FILM.get());
-                            output.accept(Items.COLOR_FILM.get());
-                            output.accept(Items.HIGH_SENSITIVITY_BLACK_AND_WHITE_FILM.get());
-                            output.accept(Items.HIGH_SENSITIVITY_COLOR_FILM.get());
-                            output.accept(Items.DEVELOPED_BLACK_AND_WHITE_FILM.get());
-                            output.accept(Items.DEVELOPED_COLOR_FILM.get());
-                            output.accept(Items.PHOTOGRAPH.get());
-                            output.accept(Items.AGED_PHOTOGRAPH.get());
-                            output.accept(Items.STACKED_PHOTOGRAPHS.get());
-                            output.accept(Items.ALBUM.get());
-                            output.accept(Items.PHOTOGRAPH_FRAME.get());
-                            output.accept(Items.CLEAR_PHOTOGRAPH_FRAME.get());
-                            output.accept(Items.LIGHTROOM.get());
-                        })
-                        .build());
+              CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                    .title(Component.translatable("itemGroup.exposure.exposure"))
+                    .icon(() -> new ItemStack(Items.CAMERA.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(Items.CAMERA.get());
+                        output.accept(Items.EQUIPMENT_STAND.get());
+                        output.accept(Items.INTERPLANAR_PROJECTOR.get());
+                        output.accept(Items.BLACK_AND_WHITE_FILM.get());
+                        output.accept(Items.COLOR_FILM.get());
+                        output.accept(Items.HIGH_SENSITIVITY_BLACK_AND_WHITE_FILM.get());
+                        output.accept(Items.HIGH_SENSITIVITY_COLOR_FILM.get());
+                        output.accept(Items.DEVELOPED_BLACK_AND_WHITE_FILM.get());
+                        output.accept(Items.DEVELOPED_COLOR_FILM.get());
+                        output.accept(Items.PHOTOGRAPH.get());
+                        output.accept(Items.AGED_PHOTOGRAPH.get());
+                        output.accept(Items.STACKED_PHOTOGRAPHS.get());
+                        output.accept(Items.ALBUM.get());
+                        output.accept(Items.PHOTOGRAPH_FRAME.get());
+                        output.accept(Items.CLEAR_PHOTOGRAPH_FRAME.get());
+                        output.accept(Items.LIGHTROOM.get());
+                    })
+                    .build());
 
         static void init() {
         }
@@ -291,132 +293,132 @@ public class Exposure {
         // Camera State
 
         public static final DataComponentType<CameraId> CAMERA_ID = REGISTRAR.dataComponentType("camera_id",
-                arg -> arg.persistent(CameraId.CODEC).networkSynchronized(CameraId.STREAM_CODEC));
+              arg -> arg.persistent(CameraId.CODEC).networkSynchronized(CameraId.STREAM_CODEC));
 
         public static final DataComponentType<Boolean> CAMERA_GOLD = REGISTRAR.dataComponentType("camera_gold",
-                arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+              arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
         public static final DataComponentType<Boolean> CAMERA_ACTIVE = REGISTRAR.dataComponentType("camera_active",
-                arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+              arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
         public static final DataComponentType<Boolean> CAMERA_DISASSEMBLED = REGISTRAR.dataComponentType("camera_disassembled",
-                arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+              arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
         public static final DataComponentType<Long> CAMERA_LAST_ACTION_TIME = REGISTRAR.dataComponentType("camera_last_action_time",
-                arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+              arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
         public static final DataComponentType<Boolean> SELFIE_MODE = REGISTRAR.dataComponentType("camera_selfie_mode",
-                arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+              arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
         public static final DataComponentType<ShutterState> SHUTTER_STATE = REGISTRAR.dataComponentType("camera_shutter_state",
-                arg -> arg.persistent(ShutterState.CODEC).networkSynchronized(ShutterState.STREAM_CODEC));
+              arg -> arg.persistent(ShutterState.CODEC).networkSynchronized(ShutterState.STREAM_CODEC));
 
         public static final DataComponentType<Long> TIMER_START_TICK = REGISTRAR.dataComponentType("camera_timer_start_tick",
-                arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+              arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
         public static final DataComponentType<Long> TIMER_END_TICK = REGISTRAR.dataComponentType("camera_timer_end_tick",
-                arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+              arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
         public static final DataComponentType<Long> TIMER_LAST_RELEASE_TICK = REGISTRAR.dataComponentType("camera_timer_last_release_tick",
-                arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+              arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
         // Settings
 
         public static final DataComponentType<ShutterSpeed> SHUTTER_SPEED = REGISTRAR.dataComponentType("camera_shutter_speed",
-                arg -> arg.persistent(ShutterSpeed.CODEC).networkSynchronized(ShutterSpeed.STREAM_CODEC));
+              arg -> arg.persistent(ShutterSpeed.CODEC).networkSynchronized(ShutterSpeed.STREAM_CODEC));
 
         public static final DataComponentType<CompositionGuide> COMPOSITION_GUIDE = REGISTRAR.dataComponentType("camera_composition_guide",
-                arg -> arg.persistent(CompositionGuide.CODEC).networkSynchronized(CompositionGuide.STREAM_CODEC));
+              arg -> arg.persistent(CompositionGuide.CODEC).networkSynchronized(CompositionGuide.STREAM_CODEC));
 
         public static final DataComponentType<SelfTimer> SELF_TIMER = REGISTRAR.dataComponentType("camera_self_timer",
-                arg -> arg.persistent(SelfTimer.CODEC).networkSynchronized(SelfTimer.STREAM_CODEC));
+              arg -> arg.persistent(SelfTimer.CODEC).networkSynchronized(SelfTimer.STREAM_CODEC));
 
         public static final DataComponentType<Float> ZOOM = REGISTRAR.dataComponentType("camera_zoom",
-                arg -> arg.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+              arg -> arg.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
 
         public static final DataComponentType<Double> SELFIE_ROTATION_X = REGISTRAR.dataComponentType("camera_selfie_rotation_x",
-                arg -> arg.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+              arg -> arg.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
         public static final DataComponentType<Double> SELFIE_ROTATION_Y = REGISTRAR.dataComponentType("camera_selfie_rotation_y",
-                arg -> arg.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
+              arg -> arg.persistent(Codec.DOUBLE).networkSynchronized(ByteBufCodecs.DOUBLE));
 
         public static final DataComponentType<FlashMode> FLASH_MODE = REGISTRAR.dataComponentType("camera_flash_mode",
-                arg -> arg.persistent(FlashMode.CODEC).networkSynchronized(FlashMode.STREAM_CODEC));
+              arg -> arg.persistent(FlashMode.CODEC).networkSynchronized(FlashMode.STREAM_CODEC));
 
         // Attachments
 
         public static final DataComponentType<StoredItemStack> FILM = REGISTRAR.dataComponentType("camera_film",
-                arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         public static final DataComponentType<StoredItemStack> FLASH = REGISTRAR.dataComponentType("camera_flash",
-                arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         public static final DataComponentType<StoredItemStack> LENS = REGISTRAR.dataComponentType("camera_lens",
-                arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         public static final DataComponentType<StoredItemStack> FILTER = REGISTRAR.dataComponentType("camera_filter",
-                arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         // Film
 
         public static final DataComponentType<Integer> FILM_FRAME_COUNT = REGISTRAR.dataComponentType("film_frame_count",
-                arg -> arg.persistent(ExtraCodecs.intRange(1, 256)).networkSynchronized(ByteBufCodecs.VAR_INT));
+              arg -> arg.persistent(ExtraCodecs.intRange(1, 256)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
         public static final DataComponentType<Integer> FILM_FRAME_SIZE = REGISTRAR.dataComponentType("film_frame_size",
-                arg -> arg.persistent(ExtraCodecs.intRange(1, 2048)).networkSynchronized(ByteBufCodecs.VAR_INT));
+              arg -> arg.persistent(ExtraCodecs.intRange(1, 2048)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
         public static final DataComponentType<FilmStyle> FILM_STYLE = REGISTRAR.dataComponentType("film_style",
-                arg -> arg.persistent(FilmStyle.CODEC).networkSynchronized(FilmStyle.STREAM_CODEC));
+              arg -> arg.persistent(FilmStyle.CODEC).networkSynchronized(FilmStyle.STREAM_CODEC));
 
         public static final DataComponentType<ResourceLocation> FILM_COLOR_PALETTE = REGISTRAR.dataComponentType("film_color_palette",
-                arg -> arg.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+              arg -> arg.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
 
         public static final DataComponentType<DitherMode> FILM_DITHER_MODE = REGISTRAR.dataComponentType("film_dither_mode",
-                arg -> arg.persistent(DitherMode.CODEC).networkSynchronized(DitherMode.STREAM_CODEC));
+              arg -> arg.persistent(DitherMode.CODEC).networkSynchronized(DitherMode.STREAM_CODEC));
 
         public static final DataComponentType<List<Frame>> FILM_FRAMES =
-                REGISTRAR.dataComponentType("film_frames",
-                        arg -> arg.persistent(Frame.CODEC.listOf(0, 256))
-                                .networkSynchronized(Frame.STREAM_CODEC.apply(ByteBufCodecs.list(256))));
+              REGISTRAR.dataComponentType("film_frames",
+                    arg -> arg.persistent(Frame.CODEC.listOf(0, 256))
+                          .networkSynchronized(Frame.STREAM_CODEC.apply(ByteBufCodecs.list(256))));
 
         // Photograph
 
         public static final DataComponentType<Frame> PHOTOGRAPH_FRAME = REGISTRAR.dataComponentType("photograph_frame",
-                arg -> arg.persistent(Frame.CODEC).networkSynchronized(Frame.STREAM_CODEC));
+              arg -> arg.persistent(Frame.CODEC).networkSynchronized(Frame.STREAM_CODEC));
 
         public static final DataComponentType<ExposureType> PHOTOGRAPH_TYPE = REGISTRAR.dataComponentType("photograph_type",
-                arg -> arg.persistent(ExposureType.CODEC).networkSynchronized(ExposureType.STREAM_CODEC));
+              arg -> arg.persistent(ExposureType.CODEC).networkSynchronized(ExposureType.STREAM_CODEC));
 
         public static final DataComponentType<Integer> PHOTOGRAPH_GENERATION = REGISTRAR.dataComponentType("photograph_generation",
-                arg -> arg.persistent(ExtraCodecs.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
+              arg -> arg.persistent(ExtraCodecs.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
         public static final DataComponentType<StackedPhotographs> STACKED_PHOTOGRAPHS =
-                REGISTRAR.dataComponentType("stacked_photographs",
-                      arg -> arg.persistent(StackedPhotographs.CODEC).networkSynchronized(StackedPhotographs.STREAM_CODEC).cacheEncoding());
+              REGISTRAR.dataComponentType("stacked_photographs",
+                    arg -> arg.persistent(StackedPhotographs.CODEC).networkSynchronized(StackedPhotographs.STREAM_CODEC).cacheEncoding());
 
         // Album
 
         public static final DataComponentType<AlbumContent> ALBUM_CONTENT = REGISTRAR.dataComponentType("album_content",
-                arg -> arg.persistent(AlbumContent.CODEC).networkSynchronized(AlbumContent.STREAM_CODEC));
+              arg -> arg.persistent(AlbumContent.CODEC).networkSynchronized(AlbumContent.STREAM_CODEC));
 
         public static final DataComponentType<SignedAlbumContent> SIGNED_ALBUM_CONTENT = REGISTRAR.dataComponentType("signed_album_content",
-                arg -> arg.persistent(SignedAlbumContent.CODEC).networkSynchronized(SignedAlbumContent.STREAM_CODEC));
+              arg -> arg.persistent(SignedAlbumContent.CODEC).networkSynchronized(SignedAlbumContent.STREAM_CODEC));
 
         // --
 
         public static final DataComponentType<DitherMode> INTERPLANAR_PROJECTOR_MODE =
-                REGISTRAR.dataComponentType("interplanar_projector_mode",
-                        arg -> arg.persistent(DitherMode.CODEC)
-                                .networkSynchronized(DitherMode.STREAM_CODEC));
+              REGISTRAR.dataComponentType("interplanar_projector_mode",
+                    arg -> arg.persistent(DitherMode.CODEC)
+                          .networkSynchronized(DitherMode.STREAM_CODEC));
 
         public static final DataComponentType<String> INTERPLANAR_PROJECTOR_ERROR_CODE =
-                REGISTRAR.dataComponentType("interplanar_projector_error_code",
-                        arg -> arg.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+              REGISTRAR.dataComponentType("interplanar_projector_error_code",
+                    arg -> arg.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
         public static final DataComponentType<List<Frame>> CHROMATIC_SHEET_LAYERS =
-                REGISTRAR.dataComponentType("chromatic_layers",
-                        arg -> arg.persistent(Frame.CODEC.listOf(0, 3))
-                                .networkSynchronized(Frame.STREAM_CODEC.apply(ByteBufCodecs.list())));
+              REGISTRAR.dataComponentType("chromatic_layers",
+                    arg -> arg.persistent(Frame.CODEC.listOf(0, 3))
+                          .networkSynchronized(Frame.STREAM_CODEC.apply(ByteBufCodecs.list())));
 
         static void init() {
         }
@@ -424,33 +426,35 @@ public class Exposure {
 
     public static class EntityTypes {
         public static final Supplier<EntityType<PhotographFrame>> PHOTOGRAPH_FRAME = REGISTRAR.entityType("photograph_frame",
-                PhotographFrame::new, MobCategory.MISC, false, builder -> builder
-                        .sized(0.5f, 0.5f)
-                        .updateInterval(Integer.MAX_VALUE)
-                        .eyeHeight(0));
+              PhotographFrame::new, MobCategory.MISC, false, builder -> builder
+                    .sized(0.5f, 0.5f)
+                    .updateInterval(Integer.MAX_VALUE)
+                    .eyeHeight(0));
 
         public static final Supplier<EntityType<GlassPhotographFrame>> CLEAR_PHOTOGRAPH_FRAME = REGISTRAR.entityType("glass_photograph_frame",
-                GlassPhotographFrame::new, MobCategory.MISC, false, builder -> builder
-                        .sized(0.5f, 0.5f)
-                        .updateInterval(Integer.MAX_VALUE)
-                        .eyeHeight(0));
+              GlassPhotographFrame::new, MobCategory.MISC, false, builder -> builder
+                    .sized(0.5f, 0.5f)
+                    .updateInterval(Integer.MAX_VALUE)
+                    .eyeHeight(0));
 
         public static final Supplier<EntityType<EquipmentStand>> EQUIPMENT_STAND = REGISTRAR.entityType("equipment_stand",
               EquipmentStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.7f, 1.40625f)
-                    .updateInterval(3)
+                    .sized(0.6f, 1.40625f)
                     .eyeHeight(1.40625f));
 
         public static final Supplier<EntityType<CameraStand>> CAMERA_STAND = REGISTRAR.entityType("camera_stand",
-                CameraStand::new, MobCategory.MISC, false, builder -> builder
-                        .sized(0.7f, 1.6f)
-                        .updateInterval(3)
-                        .eyeHeight(1.40625f));
+              CameraStand::new, MobCategory.MISC, false, builder -> builder
+                    .sized(0.6f, 1.6f)
+                    .eyeHeight(1.40625f));
 
         public static final Supplier<EntityType<FlashStand>> FLASH_STAND = REGISTRAR.entityType("flash_stand",
               FlashStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.7f, 1.6f)
-                    .updateInterval(3)
+                    .sized(0.6f, 1.6f)
+                    .eyeHeight(1.40625f));
+
+        public static final Supplier<EntityType<TelescopeStand>> TELESCOPE_STAND = REGISTRAR.entityType("telescope_stand",
+              TelescopeStand::new, MobCategory.MISC, false, builder -> builder
+                    .sized(0.6f, 1.6f)
                     .eyeHeight(1.40625f));
 
         static void init() {
@@ -472,16 +476,16 @@ public class Exposure {
 
     public static class RecipeSerializers {
         public static final Supplier<RecipeSerializer<FilmDevelopingRecipe>> FILM_DEVELOPING =
-                registerTransferring("film_developing", "film", FilmDevelopingRecipe::new);
+              registerTransferring("film_developing", "film", FilmDevelopingRecipe::new);
         public static final Supplier<RecipeSerializer<PhotographCopyingRecipe>> PHOTOGRAPH_COPYING =
-                registerTransferring("photograph_copying", "photograph", PhotographCopyingRecipe::new);
+              registerTransferring("photograph_copying", "photograph", PhotographCopyingRecipe::new);
         public static final Supplier<RecipeSerializer<PhotographAgingRecipe>> PHOTOGRAPH_AGING =
-                registerTransferring("photograph_aging", "photograph", PhotographAgingRecipe::new);
+              registerTransferring("photograph_aging", "photograph", PhotographAgingRecipe::new);
         public static final Supplier<RecipeSerializer<ComponentTransferringRecipe>> COMPONENT_TRANSFERRING =
-                registerTransferring("component_transferring", "source", ComponentTransferringRecipe::new);
+              registerTransferring("component_transferring", "source", ComponentTransferringRecipe::new);
 
         private static <T extends ComponentTransferringRecipe> Supplier<RecipeSerializer<T>> registerTransferring(
-                String name, String sourceName, ComponentTransferringRecipeSerializer.RecipeConstructor<T> recipeConstructor) {
+              String name, String sourceName, ComponentTransferringRecipeSerializer.RecipeConstructor<T> recipeConstructor) {
             return REGISTRAR.recipeSerializer(name, () -> new ComponentTransferringRecipeSerializer<>(name, sourceName, recipeConstructor));
         }
 
@@ -546,11 +550,11 @@ public class Exposure {
 
     public static class Stats {
         public static final Supplier<ResourceLocation> INTERACT_WITH_LIGHTROOM =
-                REGISTRAR.stat(resource("interact_with_lightroom"), StatFormatter.DEFAULT);
+              REGISTRAR.stat(resource("interact_with_lightroom"), StatFormatter.DEFAULT);
         public static final Supplier<ResourceLocation> FILM_FRAMES_EXPOSED =
-                REGISTRAR.stat(resource("film_frames_exposed"), StatFormatter.DEFAULT);
+              REGISTRAR.stat(resource("film_frames_exposed"), StatFormatter.DEFAULT);
         public static final Supplier<ResourceLocation> FLASHES_TRIGGERED =
-                REGISTRAR.stat(resource("flashes_triggered"), StatFormatter.DEFAULT);
+              REGISTRAR.stat(resource("flashes_triggered"), StatFormatter.DEFAULT);
 
         public static void init() {
 
@@ -569,7 +573,7 @@ public class Exposure {
 
     public static class ItemSubPredicates {
         public static Supplier<ItemSubPredicate.Type<FramePredicate>> FRAME = REGISTRAR.itemSubPredicate("frame",
-                () -> new ItemSubPredicate.Type<>(FramePredicate.CODEC));
+              () -> new ItemSubPredicate.Type<>(FramePredicate.CODEC));
 
         public static void init() {
         }
@@ -584,15 +588,15 @@ public class Exposure {
 
     public static class LootTables {
         public static final ResourceKey<LootTable> SIMPLE_DUNGEON_INJECT =
-                ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/simple_dungeon"));
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/simple_dungeon"));
         public static final ResourceKey<LootTable> ABANDONED_MINESHAFT_INJECT =
-                ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/abandoned_mineshaft"));
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/abandoned_mineshaft"));
         public static final ResourceKey<LootTable> STRONGHOLD_CROSSING_INJECT =
-                ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/stronghold_crossing"));
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/stronghold_crossing"));
         public static final ResourceKey<LootTable> VILLAGE_PLAINS_HOUSE_INJECT =
-                ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/village_plains_house"));
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/village_plains_house"));
         public static final ResourceKey<LootTable> SHIPWRECK_MAP_INJECT =
-                ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/shipwreck_map"));
+              ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Exposure.resource("chests/shipwreck_map"));
     }
 
     public static class Tags {
@@ -627,15 +631,15 @@ public class Exposure {
 
     public static class ArgumentTypes {
         public static final Supplier<ArgumentTypeInfo<SizeMultiplierArgument, SingletonArgumentInfo<SizeMultiplierArgument>.Template>> EXPOSURE_SIZE =
-                REGISTRAR.commandArgumentType("exposure_size", SizeMultiplierArgument.class, SingletonArgumentInfo.contextFree(SizeMultiplierArgument::new));
+              REGISTRAR.commandArgumentType("exposure_size", SizeMultiplierArgument.class, SingletonArgumentInfo.contextFree(SizeMultiplierArgument::new));
         public static final Supplier<ArgumentTypeInfo<ExposureLookArgument, SingletonArgumentInfo<ExposureLookArgument>.Template>> EXPOSURE_LOOK =
-                REGISTRAR.commandArgumentType("exposure_look", ExposureLookArgument.class, SingletonArgumentInfo.contextFree(ExposureLookArgument::new));
+              REGISTRAR.commandArgumentType("exposure_look", ExposureLookArgument.class, SingletonArgumentInfo.contextFree(ExposureLookArgument::new));
         public static final Supplier<ArgumentTypeInfo<ShaderLocationArgument, SingletonArgumentInfo<ShaderLocationArgument>.Template>> SHADER_LOCATION =
-                REGISTRAR.commandArgumentType("shader_location", ShaderLocationArgument.class, SingletonArgumentInfo.contextFree(ShaderLocationArgument::new));
+              REGISTRAR.commandArgumentType("shader_location", ShaderLocationArgument.class, SingletonArgumentInfo.contextFree(ShaderLocationArgument::new));
         public static final Supplier<ArgumentTypeInfo<TextureLocationArgument, SingletonArgumentInfo<TextureLocationArgument>.Template>> TEXTURE_LOCATION =
-                REGISTRAR.commandArgumentType("texture_location", TextureLocationArgument.class, SingletonArgumentInfo.contextFree(TextureLocationArgument::new));
+              REGISTRAR.commandArgumentType("texture_location", TextureLocationArgument.class, SingletonArgumentInfo.contextFree(TextureLocationArgument::new));
         public static final Supplier<ArgumentTypeInfo<ColorPaletteArgument, SingletonArgumentInfo<ColorPaletteArgument>.Template>> COLOR_PALETTE_LOCATION =
-                REGISTRAR.commandArgumentType("color_palette_location", ColorPaletteArgument.class, SingletonArgumentInfo.contextFree(ColorPaletteArgument::new));
+              REGISTRAR.commandArgumentType("color_palette_location", ColorPaletteArgument.class, SingletonArgumentInfo.contextFree(ColorPaletteArgument::new));
 
         public static void init() {
         }

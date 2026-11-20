@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class FlashStand extends EquipmentStand {
+public class FlashStand extends EquipmentStand /*implements RotatableEquipmentStand*/ {
     protected static final EntityDataAccessor<Integer> DATA_ID_COOLDOWN_TIME =
           SynchedEntityData.defineId(FlashStand.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> DATA_ID_COOLDOWN =
@@ -115,6 +115,11 @@ public class FlashStand extends EquipmentStand {
         return getItem();
     }
 
+    @Override
+    protected boolean shouldConvertToEmptyStand() {
+        return getItem().isEmpty();
+    }
+
     // --
 
     @Override
@@ -132,17 +137,21 @@ public class FlashStand extends EquipmentStand {
         }
     }
 
-    @Override
-    protected boolean shouldConvertToEmptyStand() {
-        return getItem().isEmpty();
-    }
+//    @Override
+//    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+//        this.setPos(x, y, z);
+//        // this method is called when client receives packet from server,
+//        // and it makes camera rotation jump around and be janky.
+//        // we sync rotations manually instead
+//        // this.setRot(yRot, xRot);
+//    }
 
     // -- Interact
 
     @Override
     protected @NotNull InteractionResult handleRegularInteraction(Player player, InteractionHand hand) {
         if (!isClientSide()) {
-            setRot(Mth.wrapDegrees(player.getYRot()), player.getXRot());
+            setRot(player.getYRot(), player.getXRot());
         }
         player.level().playSound(player, this, Exposure.SoundEvents.CAMERA_DIAL_CLICK.get(), SoundSource.PLAYERS, 1, 1);
         return InteractionResult.SUCCESS;

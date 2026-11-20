@@ -24,7 +24,8 @@
     "client.compat.iris.IrisRenderingPipelineMixin",
     "client.compat.iris.PipelineManagerMixin",
     "client.control.MouseHandlerMixin",
-    "compat.easy_anvils.ModAnvilScreenMixin"
+    "compat.easy_anvils.ModAnvilScreenMixin",
+    "telescope_stand.GameRendererMixin"
   ],
   "mixins": [
     "AnvilMenuMixin",
@@ -41,7 +42,7 @@
     "ServerPlayerMixin",
     "client.control.EntityMixin",
     "compat.easy_anvils.ModAnvilMenuMixin",
-    "stand_spyglass.PlayerMixin"
+    "telescope_stand.PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

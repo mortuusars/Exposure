@@ -3,6 +3,7 @@ package io.github.mortuusars.exposure;
 import io.github.mortuusars.exposure.client.animation.CameraModelPoses;
 import io.github.mortuusars.exposure.client.animation.CameraPoses;
 import io.github.mortuusars.exposure.client.capture.template.*;
+import io.github.mortuusars.exposure.client.gui.tooltip.PhotographClientTooltip;
 import io.github.mortuusars.exposure.client.task.ClearStaleRenderedImagesIndefiniteTask;
 import io.github.mortuusars.exposure.client.RenderedExposures;
 import io.github.mortuusars.exposure.client.camera.viewfinder.*;
@@ -12,6 +13,7 @@ import io.github.mortuusars.exposure.client.render.photograph.PhotographStyle;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographRenderer;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographStyles;
 import io.github.mortuusars.exposure.util.bugger.ExposureBuggerPage;
+import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
 import io.github.mortuusars.mortaar.bugger.screen.BuggerScreen;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.integration.ModCompatibilityClient;
@@ -24,6 +26,7 @@ import io.github.mortuusars.exposure.world.item.AlbumItem;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import io.github.mortuusars.exposure.world.item.ChromaticSheetItem;
 import io.github.mortuusars.exposure.world.item.StackedPhotographsItem;
+import io.github.mortuusars.mortaar.client.gui.tooltip.Tooltips;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponents;
@@ -36,6 +39,8 @@ public class ExposureClient {
     private static final Cycles CYCLES = new Cycles();
 
     public static void init() {
+        Tooltips.register(PhotographTooltip.class, PhotographClientTooltip::new);
+
         CameraModelPoses.register(Exposure.Items.CAMERA.get(), new CameraPoses());
 
         ViewfinderRegistry.register(Exposure.Items.CAMERA.get(), Viewfinder::new);

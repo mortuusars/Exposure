@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
-import io.github.mortuusars.exposure.client.gui.Widgets;
 import io.github.mortuusars.exposure.client.gui.component.SteppedZoom;
 import io.github.mortuusars.exposure.client.gui.screen.element.Pager;
 import io.github.mortuusars.exposure.client.image.modifier.ImageEffect;
@@ -19,9 +18,11 @@ import io.github.mortuusars.exposure.world.camera.ExposureType;
 import io.github.mortuusars.exposure.world.camera.FilmColor;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
+import io.github.mortuusars.mortaar.client.gui.Sprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,12 @@ import java.util.Collections;
 import java.util.List;
 
 public class FilmFrameInspectScreen extends Screen {
-    public static final ResourceLocation TEXTURE = Exposure.resource("textures/gui/film_frame_inspect.png");
+    public static final ResourceLocation TEXTURE =
+          Exposure.resource("textures/gui/film_frame_inspect.png");
+    public static final WidgetSprites PREVIOUS_BUTTON_SPRITES =
+          Sprites.threeStates(Exposure.resource("widgets/previous_button"));
+    public static final WidgetSprites NEXT_BUTTON_SPRITES =
+          Sprites.threeStates(Exposure.resource("widgets/next_button"));
 
     public static final int BG_SIZE = 78;
     public static final int FRAME_SIZE = 54;
@@ -89,12 +95,12 @@ public class FilmFrameInspectScreen extends Screen {
         zoomFactor = ((float) height / BG_SIZE) / (float)zoom.getZoomPerStep();
 
         ImageButton previousButton = new ImageButton(0, (int) (height / 2f - 16 / 2f), 16, 16,
-                Widgets.PREVIOUS_BUTTON_SPRITES,
+                PREVIOUS_BUTTON_SPRITES,
                 button -> pager.changePage(PagingDirection.PREVIOUS), Component.translatable("gui.exposure.previous_page"));
         addRenderableWidget(previousButton);
 
         ImageButton nextButton = new ImageButton(width - 16, (int) (height / 2f - 16 / 2f), 16, 16,
-                Widgets.NEXT_BUTTON_SPRITES,
+                NEXT_BUTTON_SPRITES,
                 button -> pager.changePage(PagingDirection.NEXT), Component.translatable("gui.exposure.next_page"));
         addRenderableWidget(nextButton);
 

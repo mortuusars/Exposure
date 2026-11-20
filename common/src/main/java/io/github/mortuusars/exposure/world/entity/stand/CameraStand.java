@@ -9,7 +9,7 @@ import io.github.mortuusars.exposure.world.entity.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.CameraOperator;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.mortaar.network.Packets;
-import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCameraStandSetRotationsPacket;
+import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundEquipmentStandSyncRotationsPacket;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCameraStandStopControllingPacket;
 import io.github.mortuusars.exposure.world.inventory.CameraOnStandAttachmentsMenu;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
@@ -48,7 +48,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class CameraStand extends EquipmentStand implements CameraHolder {
+public class CameraStand extends EquipmentStand implements RotatableEquipmentStand, CameraHolder {
     protected static final EntityDataAccessor<ItemStack> DATA_ID_CAMERA =
           SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.ITEM_STACK);
     protected static final EntityDataAccessor<Integer> DATA_ID_COOLDOWN_TIME =
@@ -378,6 +378,8 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
 
         if (isClientSide()) {
             Mouse.setControlledStand(null);
+            visualYRot = getYRot();
+            visualXRot = getXRot();
         }
 
         if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera())) {
@@ -516,16 +518,17 @@ public class CameraStand extends EquipmentStand implements CameraHolder {
         // this.setRot(yRot, xRot);
     }
 
-    public void syncRotationToClientsIfNeeded() {
-        if (isClientSide()) return;
-        if (operator() != null || (tickCount % 10 == 0)) {
-            syncRotationToClients();
-        }
+    @Override
+    public void syncRotationToClients() {
+        Packets.sendToClients(new ClientboundEquipmentStandSyncRotationsPacket(getId(), getYRot(), getXRot()), pl -> pl.getId() != getOperatorId());
     }
 
-    public void syncRotationToClients() {
-        Packets.sendToClients(new ClientboundCameraStandSetRotationsPacket(this.getId(), getYRot(), getXRot()), pl -> !pl.equals(operator()));
-    }
+//    public void syncRotationToClientsIfNeeded() {
+//        if (isClientSide()) return;
+//        if (operator() != null || (tickCount % 10 == 0)) {
+//            syncRotationToClients(pl -> pl.getId() != getOperatorId());
+//        }
+//    }
 
     // -- Save/Load
 

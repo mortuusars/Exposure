@@ -4,13 +4,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
-import io.github.mortuusars.exposure.client.gui.Widgets;
 import io.github.mortuusars.exposure.client.gui.screen.ItemListScreen;
 import io.github.mortuusars.exposure.client.gui.screen.element.ToggleImageButton;
 import io.github.mortuusars.exposure.client.gui.toast.BetterTutorialToast;
 import io.github.mortuusars.exposure.client.gui.toast.ToastIcon;
 import io.github.mortuusars.exposure.client.input.Keyboard;
 import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.mortaar.client.gui.Sprites;
 import io.github.mortuusars.mortaar.util.color.Color;
 import io.github.mortuusars.exposure.data.Lenses;
 import io.github.mortuusars.exposure.data.Filter;
@@ -47,10 +47,12 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCameraAttachmentsMenu> {
-    public static final ResourceLocation TEXTURE = Exposure.resource("textures/gui/camera_attachments.png");
-
-    public static final WidgetSprites SKIN_REGULAR_BUTTON_SPRITES = Widgets.threeStateSprites(Exposure.resource("camera_attachments/regular"));
-    public static final WidgetSprites SKIN_GOLD_BUTTON_SPRITES = Widgets.threeStateSprites(Exposure.resource("camera_attachments/gold"));
+    public static final ResourceLocation TEXTURE =
+          Exposure.resource("textures/gui/camera_attachments.png");
+    public static final WidgetSprites SKIN_REGULAR_BUTTON_SPRITES =
+          Sprites.threeStates(Exposure.resource("camera_attachments/regular"));
+    public static final WidgetSprites SKIN_GOLD_BUTTON_SPRITES =
+          Sprites.threeStates(Exposure.resource("camera_attachments/gold"));
 
     protected final Player player;
 

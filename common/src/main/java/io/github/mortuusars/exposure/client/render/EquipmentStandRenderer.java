@@ -8,11 +8,14 @@ import io.github.mortuusars.mortaar.Platform;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Position;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -38,6 +41,12 @@ public class EquipmentStandRenderer<T extends EquipmentStand> extends EntityRend
                        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
 
+        // Properly smooths rotation (I tried making y/xRotO to work - but couldn't)
+        entityYaw = Mth.rotLerp(partialTick / 8f, entity.visualYRot, entity.getYRot());
+        entity.visualYRot = Mth.wrapDegrees(entityYaw);
+        float entityPitch = Mth.rotLerp(partialTick / 8f, entity.visualXRot, entity.getXRot());
+        entity.visualXRot = Mth.wrapDegrees(entityPitch);
+
         float hurtTime = (float) entity.getHurtTime() - partialTick;
         float damage = Math.max(0, entity.getDamage() - partialTick);
         if (hurtTime > 0.0F) {
@@ -45,8 +54,6 @@ public class EquipmentStandRenderer<T extends EquipmentStand> extends EntityRend
             poseStack.mulPose(Axis.YP.rotationDegrees(rotation));
             poseStack.mulPose(Axis.XP.rotationDegrees(rotation));
         }
-
-        float entityPitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
 
         renderStand(entity, entityYaw, entityPitch, partialTick, poseStack, bufferSource, packedLight);
         renderMountWithItem(entity, entityYaw, entityPitch, partialTick, poseStack, bufferSource, packedLight);
@@ -93,9 +100,21 @@ public class EquipmentStandRenderer<T extends EquipmentStand> extends EntityRend
         poseStack.pushPose();
         poseStack.translate(0, 0.125 * MOUNT_SCALE, 0);
         renderItem(entity, entityYaw, entityPitch, partialTick, poseStack, bufferSource, packedLight);
+
         poseStack.popPose();
 
         poseStack.popPose();
+    }
+
+    private static void renderTextOverMob(PoseStack poseStack, MultiBufferSource buffer, Position pos, int layer, String text, int color, float scale) {
+        double d = 2.4;
+        double e = 0.25;
+        BlockPos blockPos = BlockPos.containing(pos);
+        double f = blockPos.getX() + 0.5;
+        double g = pos.y() + 2.4 + layer * 0.25;
+        double h = blockPos.getZ() + 0.5;
+        float i = 0.5F;
+        DebugRenderer.renderFloatingText(poseStack, buffer, text, f, g, h, color, scale, false, 0.5F, true);
     }
 
     protected void modifyMountPosition(T entity, PoseStack poseStack) {

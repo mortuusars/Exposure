@@ -3,7 +3,6 @@ package io.github.mortuusars.exposure.client.camera.viewfinder;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
-import io.github.mortuusars.exposure.client.gui.Widgets;
 import io.github.mortuusars.exposure.client.gui.component.CycleButton;
 import io.github.mortuusars.exposure.client.gui.screen.camera.button.FocalLengthButton;
 import io.github.mortuusars.exposure.client.gui.screen.camera.button.FrameCounterButton;
@@ -15,6 +14,7 @@ import io.github.mortuusars.exposure.client.util.ZoomDirection;
 import io.github.mortuusars.exposure.world.camera.Camera;
 import io.github.mortuusars.exposure.world.camera.component.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
+import io.github.mortuusars.mortaar.client.gui.Sprites;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.serverbound.ServerboundActiveCameraReleasePacket;
 import net.minecraft.ChatFormatting;
@@ -38,22 +38,14 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class ViewfinderCameraControlsScreen extends Screen {
-    public static final WidgetSprites SHUTTER_SPEED_SPRITES = new WidgetSprites(
-            Exposure.resource("camera_controls/shutter_speed_dial"),
-            Exposure.resource("camera_controls/shutter_speed_dial_disabled"),
-            Exposure.resource("camera_controls/shutter_speed_dial_highlighted"));
-
-    public static final WidgetSprites FOCAL_LENGTH_SPRITES = new WidgetSprites(
-            Exposure.resource("camera_controls/focal_length"),
-            Exposure.resource("camera_controls/focal_length_disabled"),
-            Exposure.resource("camera_controls/focal_length_highlighted"));
-
-    public static final WidgetSprites FRAME_COUNTER_SPRITES = new WidgetSprites(
-            Exposure.resource("camera_controls/frame_counter"),
-            Exposure.resource("camera_controls/frame_counter_disabled"),
-            Exposure.resource("camera_controls/frame_counter_highlighted"));
-
-    public static final ResourceLocation SEPARATOR_SPRITE = Exposure.resource("camera_controls/button_separator");
+    public static final WidgetSprites SHUTTER_SPEED_SPRITES =
+          Sprites.threeStates(Exposure.resource("camera_controls/shutter_speed_dial"));
+    public static final WidgetSprites FOCAL_LENGTH_SPRITES =
+          Sprites.threeStates(Exposure.resource("camera_controls/focal_length"));
+    public static final WidgetSprites FRAME_COUNTER_SPRITES =
+          Sprites.threeStates(Exposure.resource("camera_controls/frame_counter"));
+    public static final ResourceLocation SEPARATOR_SPRITE =
+          Exposure.resource("camera_controls/button_separator");
 
     protected static final int SEPARATOR_WIDTH = 1;
     protected static final int BUTTON_HEIGHT = 18;
@@ -167,7 +159,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
     protected @NotNull Button createCompositionGuideButton() {
         List<CompositionGuide> guides = CompositionGuides.getGuides();
         CompositionGuide currentGuide = camera.map(CameraSettings.COMPOSITION_GUIDE::getOrDefault, CompositionGuides.NONE);
-        Function<CompositionGuide, WidgetSprites> spritesFunc = guide -> Widgets.threeStateSprites(guide.buttonSpriteLocation());
+        Function<CompositionGuide, WidgetSprites> spritesFunc = guide -> Sprites.threeStates(guide.buttonSpriteLocation());
 
         return new CycleButton<>(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, guides, currentGuide, spritesFunc)
                 .setDefaultTooltip(Tooltip.create(Component.translatable("gui.exposure.camera_controls.composition_guide.tooltip")))
@@ -180,7 +172,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
     protected @NotNull Button createSelfTimerButton() {
         List<SelfTimer> values = Arrays.asList(SelfTimer.values());
         SelfTimer currentValue = camera.map(CameraSettings.SELF_TIMER::getOrDefault, SelfTimer.OFF);
-        Function<SelfTimer, WidgetSprites> spritesFunc = mode -> Widgets.threeStateSprites(
+        Function<SelfTimer, WidgetSprites> spritesFunc = mode -> Sprites.threeStates(
                 Exposure.resource("camera_controls/self_timer/timer_" + mode.getSerializedName()));
 
         return new CycleButton<>(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, values, currentValue, spritesFunc)
@@ -194,7 +186,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
     protected @NotNull Button createFlashModeButton() {
         List<FlashMode> modes = Arrays.asList(FlashMode.values());
         FlashMode currentMode = camera.map(CameraSettings.FLASH_MODE::getOrDefault, FlashMode.OFF);
-        Function<FlashMode, WidgetSprites> spritesFunc = mode -> Widgets.threeStateSprites(
+        Function<FlashMode, WidgetSprites> spritesFunc = mode -> Sprites.threeStates(
                 Exposure.resource("camera_controls/flash_mode/flash_" + mode.getSerializedName()));
 
         return new CycleButton<>(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, modes, currentMode, spritesFunc)

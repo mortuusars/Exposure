@@ -1,8 +1,9 @@
-package io.github.mortuusars.exposure.mixin.stand_spyglass;
+package io.github.mortuusars.exposure.mixin.telescope_stand;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.mortuusars.exposure.client.input.Mouse;
 import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
+import io.github.mortuusars.exposure.world.entity.stand.TelescopeStand;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,8 +26,7 @@ public abstract class PlayerMixin extends LivingEntity {
         }
 
         return level().isClientSide()
-              && Minecrft.options().keyUse.isDown()
-              && Mouse.getControlledStand() instanceof CameraStand stand
-              && stand.getCamera().is(Items.SPYGLASS);
+              && Mouse.getControlledStand() instanceof TelescopeStand stand
+              && Minecrft.options().keyUse.isDown();
     }
 }

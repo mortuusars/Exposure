@@ -36,8 +36,10 @@ public class CameraClient {
                   camera.map((item, stack) -> item.deactivate(Minecrft.playerOrThrow(), camera.getHolder().asHolderEntity(), stack));
                   Minecrft.playerOrThrow().removeActiveExposureCamera();
                   // Fixes camera getting stuck in some cases, requiring a relog to fix
-                  if (Minecrft.get().getCameraEntity() instanceof CameraStand) {
+                  if (Minecrft.get().getCameraEntity() instanceof CameraStand stand) {
                       resetCameraEntity();
+                      stand.visualYRot = stand.getYRot();
+                      stand.visualXRot = stand.getXRot();
                   }
               });
         Packets.sendToServer(CommonActiveCameraDeactivatePacket.INSTANCE);

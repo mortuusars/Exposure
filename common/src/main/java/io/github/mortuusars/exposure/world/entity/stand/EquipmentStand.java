@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,6 +25,7 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -53,8 +53,13 @@ public class EquipmentStand extends Entity {
 
     protected EquipmentStandRedstoneControl redstoneControl = new EquipmentStandRedstoneControl(this);
 
+    // These are updated by EquipmentStandRenderer to have smooth interpolated rotation on the client:
+    public float visualYRot;
+    public float visualXRot;
+
     public EquipmentStand(EntityType<? extends EquipmentStand> entityType, Level level) {
         super(entityType, level);
+        blocksBuilding = true;
     }
 
     @Override
@@ -216,7 +221,7 @@ public class EquipmentStand extends Entity {
             for (Entity entity : boats) {
                 Boat boat = ((Boat) entity);
                 if (boat.getPassengers().size() < 2 && boat.hasEnoughSpaceFor(this)) {
-                    this.startRiding(boat);
+                    startRiding(boat);
                 }
             }
         }
@@ -229,16 +234,16 @@ public class EquipmentStand extends Entity {
             for (Entity entity : minecarts) {
                 AbstractMinecart minecart = ((AbstractMinecart) entity);
                 if (!minecart.isVehicle()) {
-                    this.startRiding(minecart);
+                    startRiding(minecart);
                 }
             }
         }
     }
 
     protected void pushEntities() {
-        //TODO: Needs testing. RIDABLE_MINECARTS predicate seems weird, but maybe its intentional?
-        for (Entity entity : this.level().getEntities(this, this.getBoundingBox(), RIDABLE_MINECARTS)) {
-            if (this.distanceToSqr(entity) <= 0.2) {
+        // This is the same as in Armor Stand (they only push minecarts).
+        for (Entity entity : level().getEntities(this, getBoundingBox(), RIDABLE_MINECARTS)) {
+            if (distanceToSqr(entity) <= 0.2) {
                 entity.push(this);
             }
         }
@@ -375,7 +380,7 @@ public class EquipmentStand extends Entity {
 
     public boolean isInInteractionRange(LivingEntity entity) {
         double range = entity.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
-        return this.getBoundingBox().distanceToSqr(entity.getEyePosition()) < range * range;
+        return getBoundingBox().distanceToSqr(entity.getEyePosition()) < range * range;
     }
 
     @Override
@@ -388,38 +393,59 @@ public class EquipmentStand extends Entity {
     protected @NotNull InteractionResult handleRegularInteraction(Player player, InteractionHand hand) {
         ItemStack itemInHand = player.getItemInHand(hand);
         if (itemInHand.getItem() instanceof CameraItem) {
-            @Nullable CameraStand cameraStand = convertTo(Exposure.EntityTypes.CAMERA_STAND.get());
-            if (cameraStand == null) {
+            @Nullable CameraStand stand = convertTo(Exposure.EntityTypes.CAMERA_STAND.get());
+            if (stand == null) {
                 LOGGER.error("Failed to convert Equipment Stand into a Camera Stand.");
                 return InteractionResult.FAIL;
             }
 
-            cameraStand.setCamera(itemInHand.split(1));
+            stand.setCamera(itemInHand.split(1));
 
             //TODO: move to onItemPlaced(player, hand)
-            cameraStand.setRot(player.getYRot(), player.getXRot());
+            stand.setYRot(player.getYRot());
             if (!isClientSide()) {
-                cameraStand.playItemSetSound();
-                cameraStand.syncRotationToClients();
-                cameraStand.setOwnerPlayer(player);
+                stand.playItemSetSound();
+                stand.syncRotationToClients();
+                stand.setOwnerPlayer(player);
+            } else {
+                visualYRot = player.getYRot();
+                visualXRot = player.getXRot();
             }
 
             return InteractionResult.SUCCESS;
         }
 
         if (itemInHand.is(Exposure.Tags.Items.FLASHES)) {
-            @Nullable FlashStand flashStand = convertTo(Exposure.EntityTypes.FLASH_STAND.get());
-            if (flashStand == null) {
+            @Nullable FlashStand stand = convertTo(Exposure.EntityTypes.FLASH_STAND.get());
+            if (stand == null) {
                 LOGGER.error("Failed to convert Equipment Stand into a Flash Stand.");
                 return InteractionResult.FAIL;
             }
 
-            flashStand.setItem(itemInHand.split(1));
+            stand.setItem(itemInHand.split(1));
 
             //TODO: move to onItemPlaced(player, hand)
-            flashStand.setRot(player.getYRot(), player.getXRot());
+            stand.setYRot(player.getYRot());
             if (!isClientSide()) {
-                flashStand.playItemSetSound();
+                stand.playItemSetSound();
+            }
+
+            return InteractionResult.SUCCESS;
+        }
+
+        if (itemInHand.is(Items.SPYGLASS)) {
+            @Nullable TelescopeStand stand = convertTo(Exposure.EntityTypes.TELESCOPE_STAND.get());
+            if (stand == null) {
+                LOGGER.error("Failed to convert Equipment Stand into a Flash Stand.");
+                return InteractionResult.FAIL;
+            }
+
+            stand.setItem(itemInHand.split(1));
+
+            //TODO: move to onItemPlaced(player, hand)
+            stand.setYRot(player.getYRot());
+            if (!isClientSide()) {
+                stand.playItemSetSound();
             }
 
             return InteractionResult.SUCCESS;
