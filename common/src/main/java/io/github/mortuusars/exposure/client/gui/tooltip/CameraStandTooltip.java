@@ -22,7 +22,7 @@ public class CameraStandTooltip {
         if (minecraft.level == null || minecraft.player == null) return;
         if (minecraft.screen != null || !(minecraft.hitResult instanceof EntityHitResult entityHitResult)) return;
         if (!(entityHitResult.getEntity() instanceof CameraStand stand)) return;
-        if (stand.getCamera().isEmpty()) return;
+        if (stand.getItem().isEmpty()) return;
 
         int x = minecraft.getWindow().getGuiScaledWidth() / 2 + 16;
         int y = minecraft.getWindow().getGuiScaledHeight() / 2 - 9;
@@ -36,10 +36,10 @@ public class CameraStandTooltip {
 
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0, 0, 400);
-            guiGraphics.renderItem(stand.getCamera(), x + 1, y + 1);
+            guiGraphics.renderItem(stand.getItem(), x + 1, y + 1);
             guiGraphics.pose().popPose();
 
-            guiGraphics.renderTooltip(minecraft.font, stand.getCamera(), x + 16, y + 12);
+            guiGraphics.renderTooltip(minecraft.font, stand.getItem(), x + 16, y + 12);
         }
     }
 }

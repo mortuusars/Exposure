@@ -1,6 +1,5 @@
 package io.github.mortuusars.exposure.client.gui.screen.camera.button;
 
-import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.client.gui.component.CycleButton;
 import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
 import net.minecraft.client.Minecraft;
@@ -16,21 +15,14 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 
 public class ShutterSpeedButton extends CycleButton<ShutterSpeed> {
-    protected final int secondaryFontColor;
-    protected final int mainFontColor;
+    protected int mainFontColor;
+    protected int highlightFontColor;
 
     public ShutterSpeedButton(int x, int y, int width, int height, List<ShutterSpeed> values, @NotNull ShutterSpeed startingValue,
-                              Function<ShutterSpeed, WidgetSprites> spritesFunc, OnCycle<ShutterSpeed> onCycle) {
-        super(x, y, width, height, values, startingValue, spritesFunc, onCycle);
-        mainFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_MAIN_COLOR);
-        secondaryFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_SECONDARY_COLOR);
-    }
-
-    public ShutterSpeedButton(int x, int y, int width, int height, List<ShutterSpeed> values, @NotNull ShutterSpeed startingValue,
-                              Function<ShutterSpeed, WidgetSprites> spritesFunc) {
+                              Function<ShutterSpeed, WidgetSprites> spritesFunc, int mainFontColor, int highlightFontColor) {
         super(x, y, width, height, values, startingValue, spritesFunc, (button, newValue) -> {});
-        mainFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_MAIN_COLOR);
-        secondaryFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_SECONDARY_COLOR);
+        this.mainFontColor = mainFontColor;
+        this.highlightFontColor = highlightFontColor;
     }
 
     @Override
@@ -55,7 +47,7 @@ public class ShutterSpeedButton extends CycleButton<ShutterSpeed> {
         int textWidth = font.width(text);
         int xPos = width / 2 - (textWidth / 2) + 1;
 
-        guiGraphics.drawString(font, text, getX() + xPos, getY() + 4, secondaryFontColor, false);
+        guiGraphics.drawString(font, text, getX() + xPos, getY() + 4, isHoveredOrFocused() ? 0xFFa29b97 : highlightFontColor, false);
         guiGraphics.drawString(font, text, getX() + xPos, getY() + 3, mainFontColor, false);
     }
 }

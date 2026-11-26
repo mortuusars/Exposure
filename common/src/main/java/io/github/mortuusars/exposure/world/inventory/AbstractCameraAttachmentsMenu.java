@@ -1,6 +1,7 @@
 package io.github.mortuusars.exposure.world.inventory;
 
 import io.github.mortuusars.exposure.Exposure;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.inventory.slot.FilteredSlot;
 import io.github.mortuusars.exposure.world.item.camera.Attachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -127,7 +128,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
                 attachment.playRemoveSoundSided(player);
             }
 
-            getCamera().apply((item, stack) -> item.actionPerformed(stack, player));
+            getCamera().apply((item, stack) -> item.actionPerformed(stack, (CameraHolder) player));
         }
     }
 

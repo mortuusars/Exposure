@@ -4,9 +4,12 @@ import io.github.mortuusars.exposure.client.animation.CameraModelPoses;
 import io.github.mortuusars.exposure.client.animation.CameraPoses;
 import io.github.mortuusars.exposure.client.capture.template.*;
 import io.github.mortuusars.exposure.client.gui.tooltip.PhotographClientTooltip;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderDefinitions;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
+import io.github.mortuusars.exposure.client.viewfinder.camera.CameraViewfinderInterface;
+import io.github.mortuusars.exposure.client.viewfinder.spyglass.SpyglassViewfinderInterface;
 import io.github.mortuusars.exposure.client.task.ClearStaleRenderedImagesIndefiniteTask;
 import io.github.mortuusars.exposure.client.RenderedExposures;
-import io.github.mortuusars.exposure.client.camera.viewfinder.*;
 import io.github.mortuusars.exposure.client.image.modifier.ImageEffect;
 import io.github.mortuusars.exposure.client.render.image.ImageRenderer;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographStyle;
@@ -43,7 +46,8 @@ public class ExposureClient {
 
         CameraModelPoses.register(Exposure.Items.CAMERA.get(), new CameraPoses());
 
-        ViewfinderRegistry.register(Exposure.Items.CAMERA.get(), Viewfinder::new);
+        ViewfinderDefinitions.register(Exposure.resource("camera"), new ViewfinderDefinitions.Definition(CameraViewfinderInterface::new));
+        ViewfinderDefinitions.register(Exposure.resource("spyglass"), new ViewfinderDefinitions.Definition(SpyglassViewfinderInterface::new));
 
         CaptureTemplates.register(CaptureType.CAMERA, new CameraCaptureTemplate());
         CaptureTemplates.register(CaptureType.EXPOSE_COMMAND, new ExposeCaptureTemplate());
@@ -52,11 +56,11 @@ public class ExposureClient {
 
         PhotographStyles.register(PhotographType.REGULAR, PhotographStyle.REGULAR);
         PhotographStyles.register(PhotographType.AGED, new PhotographStyle(
-                ExposureClient.Textures.Photograph.AGED_PAPER,
-                ExposureClient.Textures.Photograph.AGED_OVERLAY,
-                ExposureClient.Textures.Photograph.AGED_ALBUM_PAPER,
-                ExposureClient.Textures.Photograph.AGED_ALBUM_OVERLAY,
-                ImageEffect.AGED));
+              ExposureClient.Textures.Photograph.AGED_PAPER,
+              ExposureClient.Textures.Photograph.AGED_OVERLAY,
+              ExposureClient.Textures.Photograph.AGED_ALBUM_PAPER,
+              ExposureClient.Textures.Photograph.AGED_ALBUM_OVERLAY,
+              ImageEffect.AGED));
 
         cycles().addParallelTask(new ClearStaleRenderedImagesIndefiniteTask());
 
@@ -91,37 +95,45 @@ public class ExposureClient {
 
     private static void registerItemModelProperties() {
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_gold"), (stack, level, entity, seed) ->
-                stack.getOrDefault(Exposure.DataComponents.CAMERA_GOLD, false) ? 1 : 0);
+              stack.getOrDefault(Exposure.DataComponents.CAMERA_GOLD, false) ? 1 : 0);
 
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_active"), (stack, level, entity, seed) ->
-                stack.getItem() instanceof CameraItem cameraItem && cameraItem.isActive(stack) ? 1 : 0);
+              stack.getItem() instanceof CameraItem cameraItem && cameraItem.isViewfinderOpen(stack) ? 1 : 0);
 
-        ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_selfie"), (stack, level, entity, seed) ->
-                stack.getItem() instanceof CameraItem cameraItem && cameraItem.isInSelfieMode(stack)
-                        ? entity == Minecrft.get().getCameraEntity() ? 0.5f : 1f
-                        : 0);
+        ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_selfie"), (stack, level, entity, seed) -> {
+            if (!(stack.getItem() instanceof CameraItem cameraItem) || !cameraItem.isInSelfieMode(stack)) {
+                return 0f;
+            }
+
+            if (entity == Minecrft.get().getCameraEntity()
+                  && ViewfinderInterface.getCurrent() instanceof CameraViewfinderInterface cameraInterface
+                  && cameraInterface.getSelfie().isInSelfieMode())
+                return 0.5f;
+
+            return 1f;
+        });
 
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_has_lens"), (stack, level, entity, seed) ->
-                !Attachment.LENS.get(stack).isEmpty() ? 1 : 0);
+              !Attachment.LENS.get(stack).isEmpty() ? 1 : 0);
 
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_has_flash"), (stack, level, entity, seed) ->
-                !Attachment.FLASH.get(stack).isEmpty() ? 1 : 0);
+              !Attachment.FLASH.get(stack).isEmpty() ? 1 : 0);
 
         ItemProperties.register(Exposure.Items.CHROMATIC_SHEET.get(), Exposure.resource("channels"), (stack, clientLevel, livingEntity, seed) ->
-                stack.getItem() instanceof ChromaticSheetItem chromaticSheet ?
-                        chromaticSheet.getLayers(stack).size() / 10f : 0f);
+              stack.getItem() instanceof ChromaticSheetItem chromaticSheet ?
+                    chromaticSheet.getLayers(stack).size() / 10f : 0f);
 
         ItemProperties.register(Exposure.Items.STACKED_PHOTOGRAPHS.get(), Exposure.resource("count"),
-                (stack, clientLevel, livingEntity, seed) ->
-                        stack.getItem() instanceof StackedPhotographsItem stackedPhotographsItem ?
-                                stackedPhotographsItem.getPhotographs(stack).size() / 100f : 0f);
+              (stack, clientLevel, livingEntity, seed) ->
+                    stack.getItem() instanceof StackedPhotographsItem stackedPhotographsItem ?
+                          stackedPhotographsItem.getPhotographs(stack).size() / 100f : 0f);
 
         ItemProperties.register(Exposure.Items.ALBUM.get(), Exposure.resource("photos"),
-                (stack, clientLevel, livingEntity, seed) ->
-                        stack.getItem() instanceof AlbumItem albumItem ? albumItem.getPhotographsCount(stack) / 100f : 0f);
+              (stack, clientLevel, livingEntity, seed) ->
+                    stack.getItem() instanceof AlbumItem albumItem ? albumItem.getPhotographsCount(stack) / 100f : 0f);
 
         ItemProperties.register(Exposure.Items.INTERPLANAR_PROJECTOR.get(), Exposure.resource("projector_active"),
-                (stack, clientLevel, livingEntity, seed) -> Config.Server.CAN_PROJECT.get() && stack.has(DataComponents.CUSTOM_NAME) ? 1f : 0f);
+              (stack, clientLevel, livingEntity, seed) -> Config.Server.CAN_PROJECT.get() && stack.has(DataComponents.CUSTOM_NAME) ? 1f : 0f);
     }
 
     public static class Models {

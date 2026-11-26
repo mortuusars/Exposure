@@ -1,20 +1,7 @@
 package io.github.mortuusars.exposure.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.mortuusars.exposure.client.camera.CameraClient;
-import io.github.mortuusars.exposure.network.packet.serverbound.ServerboundCameraStandTurnPacket;
-import io.github.mortuusars.exposure.network.packet.serverbound.ServerboundTelescopeStandTurnPacket;
-import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
-import io.github.mortuusars.exposure.world.entity.stand.EquipmentStand;
-import io.github.mortuusars.exposure.world.entity.stand.TelescopeStand;
-import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.mortaar.client.Minecrft;
-import io.github.mortuusars.mortaar.network.Packets;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.Nullable;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 
 public class Mouse {
     private static final boolean[] heldMouseButtons = new boolean[12];
@@ -24,49 +11,84 @@ public class Mouse {
     }
 
     public static boolean buttonPressed(int button, int action, int modifiers) {
-        if (button >= 0 && button < heldMouseButtons.length)
+        if (button >= 0 && button < heldMouseButtons.length) {
             heldMouseButtons[button] = action == InputConstants.PRESS;
+        }
 
-        return CameraClient.viewfinder() != null && CameraClient.viewfinder().mouseClicked(button, action);
+        return ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder
+              && viewfinder.mouseClicked(button, action);
     }
 
     public static boolean scrolled(double amount) {
-        return CameraClient.viewfinder() != null && CameraClient.viewfinder().mouseScrolled(amount);
+        return ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder
+              && viewfinder.mouseScrolled(amount);
     }
 
     public static double modifySensitivity(double original) {
-        return CameraClient.viewfinder() != null ? CameraClient.viewfinder().modifyMouseSensitivity(original) : original;
+        return ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder
+              ? viewfinder.modifyMouseSensitivity(original)
+              : original;
     }
 
-    public static boolean onTurnPlayer(double yRot, double xRot) {
-        if (CameraClient.viewfinder() != null
-              && CameraClient.viewfinder().isLookingThrough()
-              && CameraClient.viewfinder().selfie().turn(yRot, xRot)) {
-            return true; // Prevent player turning
-        }
+    public static boolean turnPlayer(double yRot, double xRot) {
+        return ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder
+              && viewfinder.turnPlayer(yRot, xRot);
 
-        if (controlledStand instanceof CameraStand cameraStand) {
-            if (cameraStand.isRemoved() || cameraStand.getOperatorId() != Minecrft.playerOrThrow().getId()) {
-                setControlledStand(null);
-                return false; // Allow turn
-            }
 
-            controlledStand.turn(yRot, xRot);
-            Packets.sendToServer(new ServerboundCameraStandTurnPacket(controlledStand.getId(), yRot, xRot));
-            return true; // Prevent player turning
-        }
+//        if (NewViewfinder.getCurrent() instanceof NewViewfinder viewfinder
+//              && viewfinder.getReference() instanceof ViewfinderReferenceOnStand viewfinderOnStand) {
+//            viewfinderOnStand.getStand().turn(yRot, xRot);
+//            Packets.sendToServer(new ServerboundStandTurnPacket(viewfinderOnStand.getStand().getId(), yRot, xRot));
+//            return true; // Prevent player turning
+//        }
+//
+//        return false;
 
-        if (controlledStand instanceof TelescopeStand telescopeStand) {
-            if (!Minecrft.options().keyUse.isDown()) {
-                setControlledStand(null);
-                CameraClient.resetCameraEntity();
-                return false; // Allow turn
-            }
+//        if (Minecrft.get().player != null
+//              && Minecrft.get().player.getExposureViewfinder() instanceof ActiveViewfinderOnStand viewfinder) {
+//            viewfinder.getStand().turn(yRot, xRot);
+//            Packets.sendToServer(new ServerboundStandTurnPacket(viewfinder.getStand().getId(), yRot, xRot));
+//            return true; // Prevent player turning
+//        }
 
-            controlledStand.turn(yRot, xRot);
-            Packets.sendToServer(new ServerboundTelescopeStandTurnPacket(controlledStand.getId(), yRot, xRot));
-            return true; // Prevent player turning
-        }
+//        if (ActiveViewfinderClient.viewfinder() != null) {
+//            return false;
+//        }
+
+//        if (CameraClient.viewfinder() != null
+//              && CameraClient.viewfinder().isLookingThrough()
+//              && CameraClient.viewfinder().selfie().turn(yRot, xRot)) {
+//            return true; // Prevent player turning
+//        }
+//
+//        if (controlledStand instanceof ViewfinderStand stand) {
+//            controlledStand.turn(yRot, xRot);
+//            Packets.sendToServer(new ServerboundStandTurnPacket(controlledStand.getId(), yRot, xRot));
+//            return true; // Prevent player turning
+//        }
+
+//        if (controlledStand instanceof CameraStand cameraStand) {
+//            if (cameraStand.isRemoved() || cameraStand.getOperatorId() != Minecrft.playerOrThrow().getId()) {
+//                setControlledStand(null);
+//                return false; // Allow turn
+//            }
+//
+//            controlledStand.turn(yRot, xRot);
+//            Packets.sendToServer(new ServerboundCameraStandTurnPacket(controlledStand.getId(), yRot, xRot));
+//            return true; // Prevent player turning
+//        }
+//
+//        if (controlledStand instanceof SpyglassStand spyglassStand) {
+////            if (!Minecrft.options().keyUse.isDown()) {
+////                setControlledStand(null);
+////                CameraClient.resetCameraEntity();
+////                return false; // Allow turn
+////            }
+//
+//            controlledStand.turn(yRot, xRot);
+//            Packets.sendToServer(new ServerboundStandTurnPacket(controlledStand.getId(), yRot, xRot));
+//            return true; // Prevent player turning
+//        }
 
 
 //        if (controlledStand != null) {
@@ -106,17 +128,5 @@ public class Mouse {
 //            Packets.sendToServer(new ServerboundCameraStandTurnPacket(stand.getId(), yRot, xRot));
 //            return true;
 //        }
-
-        return false; // Allow turn
-    }
-
-    private static @Nullable EquipmentStand controlledStand = null;
-
-    public static @Nullable EquipmentStand getControlledStand() {
-        return controlledStand;
-    }
-
-    public static void setControlledStand(@Nullable EquipmentStand stand) {
-        controlledStand = stand;
     }
 }

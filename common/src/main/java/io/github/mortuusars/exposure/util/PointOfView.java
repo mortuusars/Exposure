@@ -1,6 +1,6 @@
 package io.github.mortuusars.exposure.util;
 
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;

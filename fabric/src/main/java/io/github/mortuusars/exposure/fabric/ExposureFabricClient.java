@@ -52,7 +52,7 @@ public class ExposureFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(Exposure.EntityTypes.EQUIPMENT_STAND.get(), EquipmentStandRenderer::new);
         EntityRendererRegistry.register(Exposure.EntityTypes.CAMERA_STAND.get(), CameraStandRenderer::new);
         EntityRendererRegistry.register(Exposure.EntityTypes.FLASH_STAND.get(), FlashStandRenderer::new);
-        EntityRendererRegistry.register(Exposure.EntityTypes.TELESCOPE_STAND.get(), TelescopeStandRenderer::new);
+        EntityRendererRegistry.register(Exposure.EntityTypes.SPYGLASS_STAND.get(), SpyglassStandRenderer::new);
 
         HudRenderCallback.EVENT.register(CameraStandTooltip::render);
     }

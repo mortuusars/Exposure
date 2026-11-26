@@ -36,6 +36,8 @@ public abstract class LecternMixin {
         }
     }
 
+    //TODO: maybe mixin into createMenu?
+
     @Unique
     private void exposure$open(ServerPlayer player, LecternBlockEntity lecternBlockEntity) {
         ItemStack book = lecternBlockEntity.getBook();

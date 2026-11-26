@@ -1,7 +1,7 @@
 package io.github.mortuusars.exposure.client.gui.screen.camera.button;
 
-import io.github.mortuusars.exposure.Config;
-import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.exposure.client.viewfinder.camera.CameraViewfinderInterface;
+import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
 import io.github.mortuusars.exposure.world.item.camera.Attachment;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import net.minecraft.client.Minecraft;
@@ -18,19 +18,22 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class FrameCounterButton extends ImageButton {
-    protected final int secondaryFontColor;
-    protected final int mainFontColor;
+    protected final CameraViewfinderInterface viewfinderInterface;
+    protected int mainFontColor;
+    protected int highlightFontColor;
 
-    public FrameCounterButton(int x, int y, int width, int height, WidgetSprites sprites) {
+    public FrameCounterButton(int x, int y, int width, int height, WidgetSprites sprites,
+                              CameraViewfinderInterface viewfinderInterface, int mainFontColor, int highlightFontColor) {
         super(x, y, width, height, sprites, button -> {});
-        mainFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_MAIN_COLOR);
-        secondaryFontColor = Config.getColor(Config.Client.VIEWFINDER_FONT_SECONDARY_COLOR);
+        this.viewfinderInterface = viewfinderInterface;
+        this.mainFontColor = mainFontColor;
+        this.highlightFontColor = highlightFontColor;
     }
 
     @Override
     public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float pPartialTick) {
         MutableComponent tooltipComponent = Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip");
-        if (!cameraHasFilmRoll()) {
+        if (!Attachment.FILM.isPresent(viewfinderInterface.getCamera())) {
             tooltipComponent.append(CommonComponents.NEW_LINE)
                     .append(Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip.no_film")
                             .withStyle(Style.EMPTY.withColor(0xdd6357)));
@@ -45,26 +48,20 @@ public class FrameCounterButton extends ImageButton {
         int textWidth = font.width(text);
         int xPos = 15 + (27 - textWidth) / 2;
 
-        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, secondaryFontColor, false);
+        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, highlightFontColor, false);
         guiGraphics.drawString(font, text, getX() + xPos, getY() + 7, mainFontColor, false);
     }
 
     protected String createText() {
-        return Minecrft.playerOrThrow().getActiveExposureCameraOptional().map(camera -> {
-            ItemStack filmStack = Attachment.FILM.get(camera.getItemStack()).getForReading();
-            if (filmStack.isEmpty() || !(filmStack.getItem() instanceof FilmRollItem filmItem)) {
-                return "-";
-            }
+        ItemStack camera = viewfinderInterface.getCamera();
+        StoredItemStack film = Attachment.FILM.get(camera);
 
-            int exposedFrames = filmItem.getStoredFrames(filmStack).size();
-            int totalFrames = filmItem.getMaxFrameCount(filmStack);
-            return exposedFrames + "/" + totalFrames;
-        }).orElse("-");
-    }
+        if (film.isEmpty() || !(film.getForReading().getItem() instanceof FilmRollItem filmItem)) {
+            return "-";
+        }
 
-    protected boolean cameraHasFilmRoll() {
-        return Minecrft.playerOrThrow().getActiveExposureCameraOptional()
-                .map(camera -> Attachment.FILM.isPresent(camera.getItemStack()))
-                .orElse(false);
+        int exposedFrames = filmItem.getStoredFrames(film.getForReading()).size();
+        int totalFrames = filmItem.getMaxFrameCount(film.getForReading());
+        return exposedFrames + "/" + totalFrames;
     }
 }

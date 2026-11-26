@@ -3,7 +3,6 @@ package io.github.mortuusars.exposure.client.gui.screen.album;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
-import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.client.gui.screen.element.Pager;
 import io.github.mortuusars.exposure.client.gui.screen.element.TextBlock;
@@ -12,6 +11,7 @@ import io.github.mortuusars.exposure.client.gui.screen.element.textbox.TextBox;
 import io.github.mortuusars.exposure.client.input.Key;
 import io.github.mortuusars.exposure.client.input.KeyBindings;
 import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.mortaar.client.resource.ColorScheme;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.serverbound.ServerboundAlbumSyncNotePacket;
 import io.github.mortuusars.exposure.world.item.PhotographItem;
@@ -42,6 +42,11 @@ import java.util.*;
 import java.util.function.Consumer;
 
 public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
+    public static final String TEXT_COLOR = "album.font.text";
+    public static final String PAGE_NUMBERS_COLOR = "album.font.page_numbers";
+    public static final String SELECTION_COLOR = "album.font.selection";
+    public static final String SELECTION_UNFOCUSED_COLOR = "album.font.selection_unfocused";
+
     public static final WidgetSprites SIGN_BUTTON_SPRITES = new WidgetSprites(
             Exposure.resource("album/sign"), Exposure.resource("album/sign_disabled"), Exposure.resource("album/sign_highlighted"));
 
@@ -61,6 +66,8 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
 
     @Nullable
     protected Button enterSignModeButton;
+
+    protected int pageNumbersColor = ColorScheme.getColor(PAGE_NUMBERS_COLOR);
 
     public AlbumScreen(AlbumMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -160,17 +167,15 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
             TextBox textBox = new TextBox(font, note.getX(), note.getY(), note.getWidth(), note.getHeight(),
                     () -> getMenu().getPage(side).map(AlbumPage::note).orElse(""),
                     text -> onNoteChanged(side, text))
-                    .setFontColor(Config.getColor(Config.Client.ALBUM_FONT_MAIN_COLOR))
-                    .setSelectionColor(
-                            Config.getColor(Config.Client.ALBUM_SELECTION_COLOR),
-                            Config.getColor(Config.Client.ALBUM_SELECTION_UNFOCUSED_COLOR));
+                    .setFontColor(ColorScheme.getColor(TEXT_COLOR))
+                    .setSelectionColor(ColorScheme.getColor(SELECTION_COLOR), ColorScheme.getColor(SELECTION_UNFOCUSED_COLOR));
             textBox.horizontalAlignment = HorizontalAlignment.CENTER;
             addRenderableWidget(textBox);
             noteWidget = Either.left(textBox);
         } else {
             TextBlock textBlock = new TextBlock(font, note.getX(), note.getY(),
                     note.getWidth(), note.getHeight(), getNoteComponent(side), this::handleComponentClicked);
-            textBlock.fontColor = Config.getColor(Config.Client.ALBUM_FONT_MAIN_COLOR);
+            textBlock.fontColor = ColorScheme.getColor(TEXT_COLOR);
             textBlock.alignment = HorizontalAlignment.CENTER;
             textBlock.drawShadow = false;
 
@@ -336,15 +341,16 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
         String leftPageNumber = Integer.toString(currentSpreadIndex * 2 + 1);
         String rightPageNumber = Integer.toString(currentSpreadIndex * 2 + 2);
 
-        guiGraphics.drawString(font, leftPageNumber, leftPos + 71 + (8 - font.width(leftPageNumber) / 2),
-                topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_SECONDARY_COLOR), false);
+        guiGraphics.drawString(font, leftPageNumber,
+              leftPos + 71 + (8 - font.width(leftPageNumber) / 2), topPos + 167,
+              pageNumbersColor, false);
 
-        guiGraphics.drawString(font, rightPageNumber, leftPos + 212 + (8 - font.width(rightPageNumber) / 2),
-                topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_SECONDARY_COLOR), false);
+        guiGraphics.drawString(font, rightPageNumber,
+              leftPos + 212 + (8 - font.width(rightPageNumber) / 2), topPos + 167,
+              pageNumbersColor, false);
     }
 
-
-    // CONTROLS:
+    // -- Input
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -537,8 +543,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
         return keyBindings.keyReleased(keyCode, scanCode, modifiers) || super.keyReleased(keyCode, scanCode, modifiers);
     }
 
-
-    // MISC:
+    // --
 
     @NotNull
     protected Component getNoteComponent(Side side) {

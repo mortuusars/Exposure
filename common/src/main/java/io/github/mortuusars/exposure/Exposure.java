@@ -9,7 +9,7 @@ import io.github.mortuusars.exposure.advancements.predicate.TamedPredicate;
 import io.github.mortuusars.exposure.advancements.trigger.FrameExposedTrigger;
 import io.github.mortuusars.exposure.advancements.trigger.FramePrintedTrigger;
 import io.github.mortuusars.exposure.network.packet.clientbound.*;
-import io.github.mortuusars.exposure.network.packet.common.CommonActiveCameraDeactivatePacket;
+import io.github.mortuusars.exposure.network.packet.common.CommonViewfinderClosePacket;
 import io.github.mortuusars.exposure.network.packet.serverbound.*;
 import io.github.mortuusars.exposure.world.block.FlashBlock;
 import io.github.mortuusars.exposure.world.block.LightroomBlock;
@@ -32,7 +32,7 @@ import io.github.mortuusars.exposure.world.entity.PhotographFrame;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.entity.stand.EquipmentStand;
 import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
-import io.github.mortuusars.exposure.world.entity.stand.TelescopeStand;
+import io.github.mortuusars.exposure.world.entity.stand.SpyglassStand;
 import io.github.mortuusars.exposure.world.inventory.*;
 import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -79,7 +79,6 @@ import org.slf4j.Logger;
 import java.util.List;
 import java.util.function.Supplier;
 
-
 public class Exposure {
     public static final String ID = "exposure";
     public static final Logger LOGGER = LogUtils.getLogger();
@@ -106,20 +105,16 @@ public class Exposure {
 
         Register.serverboundPacket(ServerboundAlbumSignPacket.TYPE, ServerboundAlbumSignPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundAlbumSyncNotePacket.TYPE, ServerboundAlbumSyncNotePacket.STREAM_CODEC);
-        Register.serverboundPacket(ServerboundActiveCameraSetSettingPacket.TYPE, ServerboundActiveCameraSetSettingPacket.STREAM_CODEC);
+        Register.serverboundPacket(ServerboundViewfinderSetSettingPacket.TYPE, ServerboundViewfinderSetSettingPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundOpenCameraAttachmentsInCreativePacket.TYPE, ServerboundOpenCameraAttachmentsInCreativePacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundExposureRequestPacket.TYPE, ServerboundExposureRequestPacket.STREAM_CODEC);
-        Register.serverboundPacket(ServerboundActiveCameraReleasePacket.TYPE, ServerboundActiveCameraReleasePacket.STREAM_CODEC);
+        Register.serverboundPacket(ServerboundViewfinderActivatePacket.TYPE, ServerboundViewfinderActivatePacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundInterplanarProjectionFinishedPacket.TYPE, ServerboundInterplanarProjectionFinishedPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundExposureDataPacket.TYPE, ServerboundExposureDataPacket.STREAM_CODEC);
-        Register.serverboundPacket(ServerboundCameraStandTurnPacket.TYPE, ServerboundCameraStandTurnPacket.STREAM_CODEC);
-        Register.serverboundPacket(ServerboundTelescopeStandTurnPacket.TYPE, ServerboundTelescopeStandTurnPacket.STREAM_CODEC);
+        Register.serverboundPacket(ServerboundStandTurnPacket.TYPE, ServerboundStandTurnPacket.STREAM_CODEC);
+        Register.serverboundPacket(ServerboundSpyglassStandSetZoomPacket.TYPE, ServerboundSpyglassStandSetZoomPacket.STREAM_CODEC);
 
-        Register.clientboundPacket(ClientboundActiveCameraRemovePacket.TYPE, ClientboundActiveCameraRemovePacket.STREAM_CODEC);
-        Register.clientboundPacket(ClientboundActiveCameraInHandSetPacket.TYPE, ClientboundActiveCameraInHandSetPacket.STREAM_CODEC);
-        Register.clientboundPacket(ClientboundActiveCameraOnStandSetPacket.TYPE, ClientboundActiveCameraOnStandSetPacket.STREAM_CODEC);
-        Register.clientboundPacket(ClientboundEquipmentStandSyncRotationsPacket.TYPE, ClientboundEquipmentStandSyncRotationsPacket.STREAM_CODEC);
-        Register.clientboundPacket(ClientboundCameraStandStopControllingPacket.TYPE, ClientboundCameraStandStopControllingPacket.STREAM_CODEC);
+        Register.clientboundPacket(ClientboundPreciselyRotatableEntitySyncRotationPacket.TYPE, ClientboundPreciselyRotatableEntitySyncRotationPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundShaderApplyPacket.TYPE, ClientboundShaderApplyPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundClearRenderingCachePacket.TYPE, ClientboundClearRenderingCachePacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundCreateChromaticExposurePacket.TYPE, ClientboundCreateChromaticExposurePacket.STREAM_CODEC);
@@ -135,7 +130,10 @@ public class Exposure {
         Register.clientboundPacket(ClientboundExportPacket.TYPE, ClientboundExportPacket.STREAM_CODEC);
         Register.clientboundPacket(ClientboundExportStopPacket.TYPE, ClientboundExportStopPacket.STREAM_CODEC);
 
-        Register.bidirectionalPacket(CommonActiveCameraDeactivatePacket.TYPE, CommonActiveCameraDeactivatePacket.STREAM_CODEC);
+        Register.clientboundPacket(ClientboundCameraViewfinderInHandOpenPacket.TYPE, ClientboundCameraViewfinderInHandOpenPacket.STREAM_CODEC);
+        Register.clientboundPacket(ClientboundViewfinderOnStandOpenPacket.TYPE, ClientboundViewfinderOnStandOpenPacket.STREAM_CODEC);
+
+        Register.bidirectionalPacket(CommonViewfinderClosePacket.TYPE, CommonViewfinderClosePacket.STREAM_CODEC);
     }
 
     public static void initServer(MinecraftServer server) {
@@ -181,7 +179,8 @@ public class Exposure {
         public static final Supplier<CameraItem> CAMERA = REGISTRAR.item("camera",
               () -> new CameraItem(new Item.Properties()
                     .stacksTo(1)
-                    .component(DataComponents.CAMERA_ACTIVE, false)));
+                    .component(DataComponents.CAMERA_ACTIVE, false)
+                    .component(DataComponents.VIEWFINDER_TYPE, resource("camera"))));
 
         public static final Supplier<FilmRollItem> BLACK_AND_WHITE_FILM = REGISTRAR.item("black_and_white_film",
               () -> new FilmRollItem(ExposureType.BLACK_AND_WHITE, FilmRollItem.BAR_BLACK_AND_WHITE,
@@ -290,6 +289,9 @@ public class Exposure {
     }
 
     public static class DataComponents {
+        public static final DataComponentType<ResourceLocation> VIEWFINDER_TYPE = REGISTRAR.dataComponentType("viewfinder_type",
+              arg -> arg.networkSynchronized(ResourceLocation.STREAM_CODEC));
+
         // Camera State
 
         public static final DataComponentType<CameraId> CAMERA_ID = REGISTRAR.dataComponentType("camera_id",
@@ -452,8 +454,8 @@ public class Exposure {
                     .sized(0.6f, 1.6f)
                     .eyeHeight(1.40625f));
 
-        public static final Supplier<EntityType<TelescopeStand>> TELESCOPE_STAND = REGISTRAR.entityType("telescope_stand",
-              TelescopeStand::new, MobCategory.MISC, false, builder -> builder
+        public static final Supplier<EntityType<SpyglassStand>> SPYGLASS_STAND = REGISTRAR.entityType("spyglass_stand",
+              SpyglassStand::new, MobCategory.MISC, false, builder -> builder
                     .sized(0.6f, 1.6f)
                     .eyeHeight(1.40625f));
 

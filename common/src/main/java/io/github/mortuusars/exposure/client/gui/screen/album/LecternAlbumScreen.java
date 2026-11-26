@@ -1,8 +1,8 @@
 package io.github.mortuusars.exposure.client.gui.screen.album;
 
-import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.world.inventory.LecternAlbumMenu;
+import io.github.mortuusars.mortaar.client.resource.ColorScheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -105,10 +105,10 @@ public class LecternAlbumScreen extends AlbumViewScreen implements MenuAccess<Le
 
         if (page % 2 == 1 && isHovering(70, 167, 17, 7, mouseX, mouseY)) {
             guiGraphics.drawString(font, leftPageNumber, leftPos + 71 + (8 - font.width(leftPageNumber) / 2),
-                    topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_MAIN_COLOR), false);
+                    topPos + 167, ColorScheme.getColor(AlbumScreen.TEXT_COLOR), false);
         } else if (page % 2 == 0 && isHovering(210, 167, 17, 7, mouseX, mouseY)) {
             guiGraphics.drawString(font, rightPageNumber, leftPos + 212 + (8 - font.width(rightPageNumber) / 2),
-                    topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_MAIN_COLOR), false);
+                    topPos + 167, ColorScheme.getColor(AlbumScreen.TEXT_COLOR), false);
         }
     }
 

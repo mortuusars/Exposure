@@ -2,7 +2,6 @@ package io.github.mortuusars.exposure.client.gui.screen.album;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.client.gui.screen.element.Pager;
 import io.github.mortuusars.exposure.client.gui.screen.element.TextBlock;
@@ -19,6 +18,7 @@ import io.github.mortuusars.exposure.world.item.component.album.SignedAlbumConte
 import io.github.mortuusars.exposure.world.item.component.album.SignedAlbumPage;
 import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
+import io.github.mortuusars.mortaar.client.resource.ColorScheme;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
@@ -58,6 +58,8 @@ public class AlbumViewScreen extends Screen {
     protected int imageHeight;
     protected int leftPos;
     protected int topPos;
+
+    protected int pageNumbersColor = ColorScheme.getColor(AlbumScreen.PAGE_NUMBERS_COLOR);
 
     public AlbumViewScreen(AlbumAccess albumAccess) {
         super(Component.empty());
@@ -115,7 +117,7 @@ public class AlbumViewScreen extends Screen {
 
         TextBlock noteWidget = new TextBlock(font, x + 22, y + 133, 114, 27,
                 getPage(side).orElse(PageContent.EMPTY).note(), this::handleComponentClicked);
-        noteWidget.fontColor = Config.getColor(Config.Client.ALBUM_FONT_MAIN_COLOR);
+        noteWidget.fontColor = ColorScheme.getColor(AlbumScreen.TEXT_COLOR);
         noteWidget.alignment = HorizontalAlignment.CENTER;
         noteWidget.drawShadow = false;
         //  TextBlock is rendered manually to not be a part of TAB navigation.
@@ -200,11 +202,13 @@ public class AlbumViewScreen extends Screen {
         String leftPageNumber = Integer.toString(currentSpreadIndex * 2 + 1);
         String rightPageNumber = Integer.toString(currentSpreadIndex * 2 + 2);
 
-        guiGraphics.drawString(font, leftPageNumber, leftPos + 71 + (8 - font.width(leftPageNumber) / 2),
-                topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_SECONDARY_COLOR), false);
+        guiGraphics.drawString(font, leftPageNumber,
+              leftPos + 71 + (8 - font.width(leftPageNumber) / 2), topPos + 167,
+              pageNumbersColor, false);
 
-        guiGraphics.drawString(font, rightPageNumber, leftPos + 212 + (8 - font.width(rightPageNumber) / 2),
-                topPos + 167, Config.getColor(Config.Client.ALBUM_FONT_SECONDARY_COLOR), false);
+        guiGraphics.drawString(font, rightPageNumber,
+              leftPos + 212 + (8 - font.width(rightPageNumber) / 2), topPos + 167,
+              pageNumbersColor, false);
     }
 
     // --

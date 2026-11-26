@@ -5,7 +5,8 @@
   "minVersion": "0.8",
   "plugin": "io.github.mortuusars.exposure.fabric.ExposureMixinPlugin",
   "client": [
-    "LevelRendererMixin"
+    "LevelRendererMixin",
+    "viewfinder.HumanoidArmorLayerMixin"
   ],
   "mixins": [
     "AlbumItemFabricMixin"

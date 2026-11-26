@@ -4,17 +4,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.mortuusars.exposure.client.animation.CameraModelPoses;
 import io.github.mortuusars.exposure.client.animation.CameraPoses;
-import io.github.mortuusars.mortaar.client.Minecrft;
-import io.github.mortuusars.exposure.world.camera.Camera;
-import io.github.mortuusars.exposure.world.camera.CameraInHand;
-import io.github.mortuusars.exposure.world.camera.CameraOnStand;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
-import io.github.mortuusars.exposure.world.entity.CameraOperator;
+import io.github.mortuusars.exposure.integration.Mods;
+import io.github.mortuusars.exposure.world.entity.viewfinder.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.mortaar.Platform;
+import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.AgeableListModel;
-import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +21,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(HumanoidModel.class)
@@ -44,28 +38,31 @@ public abstract class HumanoidModelMixin<T extends LivingEntity> extends Ageable
     @Unique
     private float exposure$RightArmBobbingMultiplier = 1F;
 
+    //TODO: improve bobbing cancellation
+
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/AnimationUtils;bobModelPart(Lnet/minecraft/client/model/geom/ModelPart;FF)V", ordinal = 0))
     void onSetupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
-        if (!(entity instanceof CameraOperator operator)) {
+        if (!(entity instanceof ViewfinderOperator operator)) {
             exposure$LeftArmBobbingMultiplier = 1F;
             exposure$RightArmBobbingMultiplier = 1F;
             return;
         }
 
-        if (operator.getActiveExposureCamera() instanceof Camera camera && camera.getItemStack().getItem() instanceof CameraItem item) {
+        if (operator.getExposureViewfinder() instanceof ControlledViewfinder viewfinder
+              && viewfinder.getItem().getItem() instanceof CameraItem item) {
             CameraPoses poses = CameraModelPoses.get(item);
-            HumanoidArm arm = camera instanceof CameraInHand cameraInHand && cameraInHand.getHand() == InteractionHand.OFF_HAND
-                    ? Minecraft.getInstance().options.mainHand().get().getOpposite()
-                    : Minecraft.getInstance().options.mainHand().get();
+            HumanoidArm arm = viewfinder instanceof CameraControlledViewfinderInHand cameraInHand && cameraInHand.getHand() == InteractionHand.OFF_HAND
+                    ? Minecrft.options().mainHand().get().getOpposite()
+                    : Minecrft.options().mainHand().get();
 
-            if (camera instanceof CameraOnStand cameraOnStand) {
-                poses.applyStand((HumanoidModel<?>) (Object) this, entity, arm, cameraOnStand.getStand());
+            if (viewfinder instanceof ControlledViewfinderOnStand viewfinderOnStand) {
+                poses.applyStand((HumanoidModel<?>) (Object) this, entity, arm, viewfinderOnStand.getStand());
                 exposure$LeftArmBobbingMultiplier = 1F;
                 exposure$RightArmBobbingMultiplier = 1F;
                 return;
             }
 
-            if (item.isInSelfieMode(camera.getItemStack())) {
+            if (item.isInSelfieMode(viewfinder.getItem())) {
                 poses.applySelfie((HumanoidModel<?>) (Object) this, entity, arm, false);
 
                 if (arm == HumanoidArm.LEFT) {
@@ -79,10 +76,9 @@ public abstract class HumanoidModelMixin<T extends LivingEntity> extends Ageable
                 return;
             }
 
-            if (Minecrft.playerOrThrow().equals(entity)) {
-                if (Platform.isModLoaded("realcamera")) {
-                    return;
-                }
+            if (Minecrft.playerOrThrow().equals(entity)
+                  && Mods.REAL_CAMERA.isLoaded()) {
+                return;
             }
 
             poses.applyHolding(((HumanoidModel<?>) (Object) this), entity, arm);
@@ -91,17 +87,16 @@ public abstract class HumanoidModelMixin<T extends LivingEntity> extends Ageable
             return;
         }
 
-        if (entity instanceof CameraHolder holder && CameraInHand.find(holder) instanceof CameraInHand camera) {
-            camera.ifPresent((item, stack) -> {
-                CameraPoses poses = CameraModelPoses.get(item);
-                if (item.isDisassembled(stack)) {
-                    HumanoidArm arm = camera.getHand() == InteractionHand.OFF_HAND
-                            ? Minecraft.getInstance().options.mainHand().get().getOpposite()
-                            : Minecraft.getInstance().options.mainHand().get();
-                    poses.applyDisassembled((HumanoidModel<?>) (Object) this, entity, arm);
-                }
-            });
+        if (entity.getMainHandItem().getItem() instanceof CameraItem camera
+            && camera.isDisassembled(entity.getMainHandItem())) {
+            CameraPoses poses = CameraModelPoses.get(camera);
+            poses.applyDisassembled((HumanoidModel<?>) (Object) this, entity, Minecraft.getInstance().options.mainHand().get());
+        } else if (entity.getOffhandItem().getItem() instanceof CameraItem camera
+              && camera.isDisassembled(entity.getOffhandItem())) {
+            CameraPoses poses = CameraModelPoses.get(camera);
+            poses.applyDisassembled((HumanoidModel<?>) (Object) this, entity, Minecraft.getInstance().options.mainHand().get().getOpposite());
         }
+
         exposure$LeftArmBobbingMultiplier = 1F;
         exposure$RightArmBobbingMultiplier = 1F;
     }

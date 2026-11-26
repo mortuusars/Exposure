@@ -31,20 +31,23 @@ public class ServerEvents {
     }
 
     public static void playerTick(ServerPlayer player) {
-
+//        if (player.getExposureViewfinder() instanceof ActiveViewfinder viewfinder
+//              && !viewfinder.getHolder().viewfinderStillValid()) {
+//            player.closeExposureViewfinder();
+//        }
     }
 
     public static void itemDrop(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
-        ItemStack droppedItem = inventory.getSelected();
-
-        if (droppedItem.getItem() instanceof CameraItem cameraItem && cameraItem.isActive(droppedItem)) {
-            player.getActiveExposureCameraOptional().ifPresentOrElse(
-                    camera -> {
-                        player.removeActiveExposureCamera();
-                        cameraItem.deactivate(player, player, droppedItem);
-                    },
-                    () -> cameraItem.setActive(droppedItem, false));
-        }
+//        Inventory inventory = player.getInventory();
+//        ItemStack droppedItem = inventory.getSelected();
+//
+//        if (droppedItem.getItem() instanceof CameraItem cameraItem && cameraItem.isActive(droppedItem)) {
+//            player.getActiveExposureCameraOptional().ifPresentOrElse(
+//                  camera -> {
+//                      player.removeActiveExposureCamera();
+//                      cameraItem.deactivate(player, player, droppedItem);
+//                  },
+//                  () -> cameraItem.setActive(droppedItem, false));
+//        }
     }
 }

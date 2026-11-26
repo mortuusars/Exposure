@@ -1,7 +1,7 @@
 package io.github.mortuusars.exposure.world.item.camera;
 
 import io.github.mortuusars.exposure.Exposure;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.sound.Sound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;

@@ -1,36 +1,32 @@
 package io.github.mortuusars.exposure.client.input;
 
-import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.mortuusars.exposure.client.camera.CameraClient;
-import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
 public class Keyboard {
-    @Nullable
-    private static KeyMapping openCameraControlsKey = null;
+    private static final KeyMapping OPEN_CAMERA_CONTROLS_KEY = new KeyMapping(
+          "key.exposure.camera_controls", InputConstants.UNKNOWN.getValue(), "category.exposure");
+
+    public static final KeyMapping VIEWFINDER_TOGGLE_SELFIE_ARMOR_VISIBILITY = new KeyMapping(
+          "key.exposure.toggle_selfie_armor_visibility", InputConstants.KEY_H, "category.exposure");
 
     public static void registerKeymappings(Function<KeyMapping, KeyMapping> registerFunction) {
-        KeyMapping keyMapping = new KeyMapping("key.exposure.camera_controls",
-                InputConstants.UNKNOWN.getValue(), "category.exposure");
+        registerFunction.apply(OPEN_CAMERA_CONTROLS_KEY);
+        registerFunction.apply(VIEWFINDER_TOGGLE_SELFIE_ARMOR_VISIBILITY);
+    }
 
-        openCameraControlsKey = registerFunction.apply(keyMapping);
+    public static KeyMapping getCameraControlsKeyMapping() {
+        return OPEN_CAMERA_CONTROLS_KEY.isUnbound()
+              ? Minecraft.getInstance().options.keyShift
+              : OPEN_CAMERA_CONTROLS_KEY;
     }
 
     public static boolean handleKeyPress(long windowId, int key, int scanCode, int action, int modifiers) {
-        return Minecrft.get().player != null
-                && CameraClient.viewfinder() != null
-                && CameraClient.viewfinder().keyPressed(key, scanCode, action, modifiers);
-    }
-
-    public static KeyMapping getCameraControlsKey() {
-        Preconditions.checkState(openCameraControlsKey != null,
-                "Viewfinder Controls key mapping was not registered");
-
-        return openCameraControlsKey.isUnbound() ? Minecraft.getInstance().options.keyShift : openCameraControlsKey;
+        return ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder
+              && viewfinder.keyPressed(key, scanCode, action, modifiers);
     }
 }

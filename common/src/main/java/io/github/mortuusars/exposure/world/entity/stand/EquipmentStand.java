@@ -399,13 +399,13 @@ public class EquipmentStand extends Entity {
                 return InteractionResult.FAIL;
             }
 
-            stand.setCamera(itemInHand.split(1));
+            stand.setItem(itemInHand.split(1));
 
             //TODO: move to onItemPlaced(player, hand)
             stand.setYRot(player.getYRot());
             if (!isClientSide()) {
                 stand.playItemSetSound();
-                stand.syncRotationToClients();
+                stand.syncPreciseRotationToClients();
                 stand.setOwnerPlayer(player);
             } else {
                 visualYRot = player.getYRot();
@@ -434,7 +434,7 @@ public class EquipmentStand extends Entity {
         }
 
         if (itemInHand.is(Items.SPYGLASS)) {
-            @Nullable TelescopeStand stand = convertTo(Exposure.EntityTypes.TELESCOPE_STAND.get());
+            @Nullable SpyglassStand stand = convertTo(Exposure.EntityTypes.SPYGLASS_STAND.get());
             if (stand == null) {
                 LOGGER.error("Failed to convert Equipment Stand into a Flash Stand.");
                 return InteractionResult.FAIL;

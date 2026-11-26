@@ -3,7 +3,7 @@ package io.github.mortuusars.exposure.neoforge.integration.kubejs.event;
 import dev.latvian.mods.kubejs.entity.KubeEntityEvent;
 import io.github.mortuusars.exposure.neoforge.api.event.FrameAddedEvent;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

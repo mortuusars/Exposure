@@ -1,7 +1,6 @@
 package io.github.mortuusars.exposure.mixin.client;
 
-import io.github.mortuusars.exposure.client.camera.CameraClient;
-import io.github.mortuusars.mortaar.client.Minecrft;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 import net.minecraft.client.KeyMapping;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,8 +19,7 @@ public abstract class KeyMappingMixin {
      */
     @Inject(method = "isDown", at = @At(value = "HEAD"), cancellable = true)
     private void isDown(CallbackInfoReturnable<Boolean> cir) {
-        if (CameraClient.viewfinder() != null
-                && CameraClient.viewfinder().controlsScreen().map(screen -> screen == Minecrft.get().screen).orElse(false)) {
+        if (ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder && viewfinder.isControlling()) {
             cir.setReturnValue(this.isDown);
         }
     }

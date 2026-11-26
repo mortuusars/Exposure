@@ -36,7 +36,7 @@ public final class FocalRange implements StringRepresentable {
             FocalRange::new
     );
 
-    public static final FocalRange REGULAR = new FocalRange(18, 55);
+    public static final FocalRange DEFAULT = new FocalRange(18, 55);
     public static final int ALLOWED_MIN = 10;
     public static final int ALLOWED_MAX = 300;
 

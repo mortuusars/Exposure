@@ -1,13 +1,16 @@
 package io.github.mortuusars.exposure.world.item.camera;
 
 import com.google.common.base.Preconditions;
+import com.mojang.logging.LogUtils;
 import io.github.mortuusars.exposure.*;
 import io.github.mortuusars.exposure.data.*;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundShutterOpenedPacket;
 import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
-import io.github.mortuusars.exposure.world.entity.stand.FlashStandFunctionality;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraControlledViewfinderInHand;
+import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
 import io.github.mortuusars.mortaar.util.color.Color;
-import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.world.camera.*;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureType;
 import io.github.mortuusars.exposure.world.camera.component.FocalRange;
@@ -17,7 +20,6 @@ import io.github.mortuusars.exposure.world.camera.capture.CaptureParameters;
 import io.github.mortuusars.exposure.world.camera.capture.Projection;
 import io.github.mortuusars.exposure.world.camera.film.properties.FilmProperties;
 import io.github.mortuusars.exposure.world.camera.frame.*;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
@@ -76,14 +78,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class CameraItem extends Item {
     public static final int BASE_COOLDOWN = 2;
     public static final int PROJECT_COOLDOWN = 20;
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     protected final Shutter shutter;
     protected final Timer timer;
@@ -188,12 +196,12 @@ public class CameraItem extends Item {
         return CaptureType.CAMERA;
     }
 
-    public double getSelfieCameraDistance(ItemStack stack) {
-        return Config.Server.SELFIE_CAMERA_DISTANCE.get();
+    public float getSelfieCameraDistance(ItemStack stack) {
+        return (float)Config.Server.SELFIE_CAMERA_DISTANCE.getAsDouble();
     }
 
-    public double getYPositionOffset(ItemStack stack) {
-        return Config.Server.WAIST_LEVEL_VIEWFINDER.get() ? -0.35 : 0.0;
+    public float getYPositionOffset(ItemStack stack) {
+        return Config.Server.WAIST_LEVEL_VIEWFINDER.get() ? -0.35f : 0.0f;
     }
 
     public float getScaleOnStand() {
@@ -239,7 +247,7 @@ public class CameraItem extends Item {
         return Attachment.FILTER.map(stack, filter -> Filters.of(registryAccess, filter)).flatMap(Function.identity());
     }
 
-    public Optional<ResourceLocation> getFilterShaderLocation(RegistryAccess registryAccess, ItemStack stack) {
+    public Optional<ResourceLocation> getFilterLocation(RegistryAccess registryAccess, ItemStack stack) {
         return getFilter(registryAccess, stack).map(Filter::shader);
     }
 
@@ -268,7 +276,7 @@ public class CameraItem extends Item {
         return CameraSettings.SELFIE_MODE.getOrDefault(stack);
     }
 
-    public boolean isActive(ItemStack stack) {
+    public boolean isViewfinderOpen(ItemStack stack) {
         return stack.getOrDefault(Exposure.DataComponents.CAMERA_ACTIVE, false);
     }
 
@@ -300,41 +308,26 @@ public class CameraItem extends Item {
         stack.set(Exposure.DataComponents.CAMERA_LAST_ACTION_TIME, lastActionTime);
     }
 
-    public void actionPerformed(ItemStack stack, CameraHolder holder) {
+    public void actionPerformed(ItemStack stack, ViewfinderHolder holder) {
         setLastActionTime(stack, holder.asHolderEntity().level().getGameTime());
         holder.asHolderEntity().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
     }
 
-    public @NotNull InteractionResultHolder<ItemStack> activateInHand(Player player, ItemStack stack, @NotNull InteractionHand hand) {
-        player.setActiveExposureCamera(new CameraInHand(player, getOrCreateId(stack), hand));
-        if (player.level().isClientSide) {
-            Minecrft.releaseUseButton(); // Releasing use key to not take a shot immediately, if right click is still held.
-        }
-        return activate(player, player, stack);
+    public void actionPerformed(ItemStack stack, Entity holder) {
+        setLastActionTime(stack, holder.level().getGameTime());
+        holder.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
     }
 
-    public @NotNull InteractionResultHolder<ItemStack> activateOnStand(Player player, ItemStack stack, CameraStand cameraStand) {
-        player.setActiveExposureCamera(new CameraOnStand(player, cameraStand, getOrCreateId(stack)));
-        if (player.level().isClientSide) {
-            Minecrft.releaseUseButton(); // Releasing use key to not take a shot immediately, if right click is still held.
-        }
-        return activate(player, cameraStand, stack);
-    }
-
-    public @NotNull InteractionResultHolder<ItemStack> activate(Entity operator, Entity holder, ItemStack stack) {
+    public void openViewfinder(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, true);
         setDisassembled(stack, false);
         Sound.play(holder, getViewfinderOpenSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
-        operator.gameEvent(GameEvent.EQUIP);
-        return InteractionResultHolder.consume(stack);
     }
 
-    public @NotNull InteractionResultHolder<ItemStack> deactivate(Entity operator, Entity holder, ItemStack stack) {
+    public void closeViewfinder(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, false);
         CameraSettings.SELFIE_MODE.set(stack, false);
         Sound.play(holder, getViewfinderCloseSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
-        operator.gameEvent(GameEvent.EQUIP);
-        return InteractionResultHolder.consume(stack);
     }
 
     public int calculateCooldownAfterShot(ItemStack stack, CaptureParameters captureParameters) {
@@ -542,17 +535,17 @@ public class CameraItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        if (!(entity instanceof CameraHolder holder)) return;
+        if (entity instanceof CameraHolder holder) {
+            tick(holder, stack);
+        }
 
-        tick(holder, stack);
-
-        if (entity instanceof Player player && isActive(stack)) {
-            boolean matchesActive = player.getActiveExposureCameraOptional()
-                  .map(camera -> camera.idMatches(getOrCreateId(stack)))
-                  .orElse(false);
-            if (!matchesActive) {
-                setActive(stack, false);
-            }
+        if (!level.isClientSide()
+              && entity instanceof ViewfinderOperator operator
+              && (isViewfinderOpen(stack) || isInSelfieMode(stack))
+              && (!(operator.getExposureViewfinder() instanceof CameraControlledViewfinderInHand viewfinderInHand)
+                || !viewfinderInHand.getCameraId().equals(getOrCreateId(stack)))) {
+            setActive(stack, false);
+            CameraSettings.SELFIE_MODE.set(stack, false);
         }
     }
 
@@ -580,7 +573,7 @@ public class CameraItem extends Item {
             return false;
         }).orElse(false);
 
-        if (ExposureServer.debugHighlightEntitiesInFrame && isActive(stack)) {
+        if (ExposureServer.debugHighlightEntitiesInFrame && isViewfinderOpen(stack)) {
             testEntitiesInFrame(stack, level, holder);
         }
 
@@ -623,15 +616,21 @@ public class CameraItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
 
         if (hand == InteractionHand.MAIN_HAND
-              && player.getOffhandItem().getItem() instanceof CameraItem offhandCameraItem
-              && offhandCameraItem.isActive(player.getOffhandItem())) {
+              && player.getOffhandItem().getItem() instanceof CameraItem camera
+              && camera.isViewfinderOpen(player.getOffhandItem())) {
             return InteractionResultHolder.pass(stack);
         }
 
-        if (!isActive(stack)) {
-            return player.isSecondaryUseActive()
-                  ? openCameraAttachments(player, stack, false)
-                  : activateInHand(player, stack, hand);
+        if (player.getExposureViewfinder() == null) {
+            if (player.isSecondaryUseActive()) {
+                return openCameraAttachments(player, stack, false);
+            }
+
+            if (!level.isClientSide()) {
+                player.openExposureViewfinder(new CameraControlledViewfinderInHand(player, player, hand, getOrCreateId(stack)));
+            }
+
+            return InteractionResultHolder.consume(stack); // To not swing the arm
         }
 
         return release(player, stack);
@@ -685,9 +684,11 @@ public class CameraItem extends Item {
             }
         }
 
-        holder.getServerPlayerExecutingExposure().ifPresentOrElse(
-              player -> takePhoto(holder, player, stack),
-              () -> Exposure.LOGGER.error("Cannot start capture: photographer '{}' does not have valid executing player.", holder));
+        if (holder.getPlayerExecutingExposure() instanceof ServerPlayer executingPlayer) {
+            takePhoto(holder, executingPlayer, stack);
+        } else {
+            Exposure.LOGGER.error("Cannot start capture: camera holder '{}' does not have valid executing player.", holder);
+        }
 
         return InteractionResultHolder.consume(stack);
     }
@@ -726,7 +727,7 @@ public class CameraItem extends Item {
               .setCameraHolder(holder)
               .setFov(getFov(level, stack))
               .setCropFactor(getCropFactor())
-              .setFilter(getFilterShaderLocation(level.registryAccess(), stack).orElse(null))
+              .setFilter(getFilterLocation(level.registryAccess(), stack).orElse(null))
               .setProjection(getProjection(stack))
               .setChromaticChannel(getChromaticChannel(stack))
               .setFilmProperties(getFilmProperties(stack))
@@ -756,11 +757,8 @@ public class CameraItem extends Item {
     }
 
     protected void onShutterOpen(CameraHolder holder, ServerLevel serverLevel, ItemStack stack) {
-        holder.getExposureCameraOperator().ifPresent(operator -> {
-            if (operator instanceof ServerPlayer player) {
-                Packets.sendToClient(ClientboundShutterOpenedPacket.INSTANCE, player);
-            }
-        });
+        // This makes the shutter in viewfinder overlay appear properly
+        Packets.sendToAllClients(new ClientboundShutterOpenedPacket(getOrCreateId(stack)));
     }
 
     protected void onShutterClosed(CameraHolder holder, ServerLevel serverLevel, ItemStack stack) {
@@ -932,19 +930,17 @@ public class CameraItem extends Item {
 
     public void onFrameAdded(CameraHolder holder, ServerLevel level, ItemStack stack, Frame frame,
                              List<BlockPos> positionsInFrame, List<LivingEntity> entitiesInFrame) {
-        Entity executor = holder.getPlayerExecutingExposure().map(pl -> (Entity) pl).orElse(holder.asHolderEntity());
-        ExposureServer.frameHistory().add(executor, frame);
+        if (holder.getPlayerAwardedForExposure() != null) {
+            ExposureServer.frameHistory().add(holder.getPlayerAwardedForExposure(), frame);
+        }
 
         entitiesInFrame.forEach(entity -> entityCaptured(holder, stack, entity));
 
-        holder.getPlayerAwardedForExposure()
-              .filter(player -> player instanceof ServerPlayer)
-              .ifPresent(player -> {
-                  ServerPlayer serverPlayer = (ServerPlayer) player;
-                  serverPlayer.awardStat(Exposure.Stats.FILM_FRAMES_EXPOSED.get());
-                  Exposure.CriteriaTriggers.FRAME_EXPOSED.get().trigger(
-                        serverPlayer, holder, stack, frame, positionsInFrame, entitiesInFrame);
-              });
+        if (holder.getPlayerAwardedForExposure() instanceof ServerPlayer awardedPlayer) {
+            awardedPlayer.awardStat(Exposure.Stats.FILM_FRAMES_EXPOSED.get());
+            Exposure.CriteriaTriggers.FRAME_EXPOSED.get().trigger(
+                  awardedPlayer, holder, stack, frame, positionsInFrame, entitiesInFrame);
+        }
 
         PlatformHelper.postFrameAddedEvent(holder, stack, frame, positionsInFrame, entitiesInFrame);
     }
@@ -987,8 +983,9 @@ public class CameraItem extends Item {
         Attachment.FILTER.set(stack, filterStack);
 
         if (projectionState == CameraInstance.ProjectionState.SUCCESSFUL) {
-            holder.getServerPlayerAwardedForExposure()
-                  .ifPresent(player -> Exposure.CriteriaTriggers.SUCCESSFULLY_PROJECT_IMAGE.get().trigger(player));
+            if (holder.getPlayerAwardedForExposure() instanceof ServerPlayer awardedPlayer) {
+                Exposure.CriteriaTriggers.SUCCESSFULLY_PROJECT_IMAGE.get().trigger(awardedPlayer);
+            }
             Sound.play(entity, Exposure.SoundEvents.INTERPLANAR_PROJECT.get(), entity.getSoundSource(), 0.8f, 1.1f);
             for (int i = 0; i < 16; i++) {
                 level.sendParticles(ParticleTypes.PORTAL, entity.getX(), entity.getY() + 1.2, entity.getZ(), 2,
@@ -1048,5 +1045,31 @@ public class CameraItem extends Item {
         }
 
         return -1;
+    }
+
+    // --
+
+    public static void apply(ItemStack stack, BiConsumer<CameraItem, ItemStack> consumer) {
+        if (stack.getItem() instanceof CameraItem camera) {
+            consumer.accept(camera, stack);
+        }
+    }
+
+    public static void applyOrElse(ItemStack stack, BiConsumer<CameraItem, ItemStack> consumer, Runnable orElse) {
+        if (stack.getItem() instanceof CameraItem camera) {
+            consumer.accept(camera, stack);
+        }
+    }
+
+    public static <T> @Nullable T map(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function) {
+        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : null;
+    }
+
+    public static <T> T mapOrElse(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function, T orElse) {
+        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : orElse;
+    }
+
+    public static <T> T mapOrElseGet(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function, Supplier<T> orElse) {
+        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : orElse.get();
     }
 }

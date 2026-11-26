@@ -20,7 +20,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void onTurn(double yRot, double xRot, CallbackInfo ci) {
-        if (level().isClientSide() && getType() == EntityType.PLAYER && Mouse.onTurnPlayer(yRot, xRot)) {
+        if (level().isClientSide() && getType() == EntityType.PLAYER && Mouse.turnPlayer(yRot, xRot)) {
             ci.cancel();
         }
     }

@@ -5,7 +5,7 @@ import io.github.mortuusars.exposure.integration.shoulder_surfing.ShoulderSurfin
 import io.github.mortuusars.exposure.util.TranslatableError;
 import io.github.mortuusars.exposure.world.camera.CameraId;
 import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import net.minecraft.client.CameraType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;

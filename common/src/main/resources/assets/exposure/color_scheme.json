@@ -1,0 +1,18 @@
+{
+  "viewfinder.camera.side": "#FA1A1917",
+  "viewfinder.camera.font.main": "#2B2622",
+  "viewfinder.camera.font.highlight": "#7A736C",
+
+  "viewfinder.spyglass.side": "#FA1B1104",
+
+  "album.font.text": "#977758",
+  "album.font.page_numbers": "#EFE4CA",
+  "album.font.selection": "#8855CC",
+  "album.font.selection_unfocused": "#AB6BFF",
+
+  "album_signing.font.title": "#977758",
+  "album_signing.font.selection": "#8855CC",
+  "album_signing.font.selection_unfocused": "#AB6BFF",
+  "album_signing.font.enter_title": "#F5EBD0",
+  "album_signing.font.author": "#C7B496"
+}

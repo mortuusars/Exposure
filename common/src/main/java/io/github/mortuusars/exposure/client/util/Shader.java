@@ -4,8 +4,6 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Exposure;
-import io.github.mortuusars.exposure.client.camera.CameraClient;
-import io.github.mortuusars.exposure.client.capture.CapturePostEffect;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.resources.ResourceLocation;
@@ -46,22 +44,22 @@ public class Shader {
     }
 
     public static void processForGameRenderer() {
-        if (!suppressViewfinder && CameraClient.viewfinder() != null) {
-            CameraClient.viewfinder().shader().process();
-        }
-
-        if (CapturePostEffect.hasEffect()) {
-            CapturePostEffect.process();
-        }
+//        if (!suppressViewfinder && CameraClient.viewfinder() != null) {
+//            CameraClient.viewfinder().shader().process();
+//        }
+//
+//        if (CapturePostEffect.hasEffect()) {
+//            CapturePostEffect.process();
+//        }
     }
 
     public static void resize(int width, int height) {
-        if (CameraClient.viewfinder() != null) {
-            CameraClient.viewfinder().shader().resize(width, height);
-        }
-
-        if (CapturePostEffect.hasEffect()) {
-            CapturePostEffect.resize(width, height);
-        }
+//        if (CameraClient.viewfinder() != null) {
+//            CameraClient.viewfinder().shader().resize(width, height);
+//        }
+//
+//        if (CapturePostEffect.hasEffect()) {
+//            CapturePostEffect.resize(width, height);
+//        }
     }
 }

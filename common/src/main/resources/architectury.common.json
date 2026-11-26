@@ -2,8 +2,8 @@
   "accessWidener": "exposure.accesswidener",
   "injected_interfaces": {
     "net/minecraft/class_1657": [
-      "io/github/mortuusars/exposure/world/entity/CameraHolder",
-      "io/github/mortuusars/exposure/world/entity/CameraOperator"
+      "io/github/mortuusars/exposure/world/entity/viewfinder/CameraHolder",
+      "io/github/mortuusars/exposure/world/entity/viewfinder/ViewfinderOperator"
     ],
     "net/minecraft/class_757": [
       "io/github/mortuusars/exposure/client/ExposureGameRenderer"

@@ -2,7 +2,7 @@ package io.github.mortuusars.exposure.world.camera.frame;
 
 import io.github.mortuusars.exposure.util.Fov;
 import io.github.mortuusars.exposure.util.PointOfView;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;

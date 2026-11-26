@@ -26,13 +26,13 @@ public class CameraOnStandAttachmentsMenu extends AbstractCameraAttachmentsMenu 
     protected void onContainerChanged(Container c) {
         super.onContainerChanged(c);
         if (!stand.isClientSide()) {
-            stand.forceUpdate();
+            stand.forceItemUpdateOnClient();
         }
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return stand.getCamera().getItem() instanceof CameraItem && stand.isInInteractionRange(player);
+        return stand.getItem().getItem() instanceof CameraItem && stand.isInInteractionRange(player);
     }
 
     public static CameraOnStandAttachmentsMenu fromNetwork(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buffer) {
@@ -53,7 +53,7 @@ public class CameraOnStandAttachmentsMenu extends AbstractCameraAttachmentsMenu 
 
         @Override
         public ItemStack getStack() {
-            return stand.getCamera();
+            return stand.getItem();
         }
     }
 }

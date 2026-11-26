@@ -3,14 +3,9 @@ package io.github.mortuusars.exposure.world.entity.stand;
 import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.PlatformHelper;
-import io.github.mortuusars.exposure.client.camera.CameraClient;
-import io.github.mortuusars.exposure.client.input.Mouse;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
-import io.github.mortuusars.exposure.world.entity.CameraOperator;
-import io.github.mortuusars.mortaar.client.Minecrft;
-import io.github.mortuusars.mortaar.network.Packets;
-import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundEquipmentStandSyncRotationsPacket;
-import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCameraStandStopControllingPacket;
+import io.github.mortuusars.exposure.world.entity.viewfinder.ControlledViewfinderOnStand;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
 import io.github.mortuusars.exposure.world.inventory.CameraOnStandAttachmentsMenu;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.camera.Attachment;
@@ -48,14 +43,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class CameraStand extends EquipmentStand implements RotatableEquipmentStand, CameraHolder {
-    protected static final EntityDataAccessor<ItemStack> DATA_ID_CAMERA =
-          SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.ITEM_STACK);
+public class CameraStand extends ViewfinderStand implements CameraHolder {
     protected static final EntityDataAccessor<Integer> DATA_ID_COOLDOWN_TIME =
           SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> DATA_ID_COOLDOWN =
-          SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.INT);
-    protected static final EntityDataAccessor<Integer> DATA_ID_OPERATOR_ID =
           SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_ID_MALFUNCTIONED =
           SynchedEntityData.defineId(CameraStand.class, EntityDataSerializers.BOOLEAN);
@@ -69,51 +60,9 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_ID_CAMERA, ItemStack.EMPTY);
-        builder.define(DATA_ID_OPERATOR_ID, -1);
         builder.define(DATA_ID_COOLDOWN_TIME, 0);
         builder.define(DATA_ID_COOLDOWN, 0);
         builder.define(DATA_ID_MALFUNCTIONED, false);
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
-        if (dataAccessor.equals(DATA_ID_CAMERA)) {
-            ItemStack item = getCamera();
-            if (!item.isEmpty()) {
-                item.setEntityRepresentation(this);
-            }
-        }
-    }
-
-    // -- Item
-
-    public ItemStack getCamera() {
-        return getEntityData().get(DATA_ID_CAMERA);
-    }
-
-    public void setCamera(ItemStack camera) {
-        if (level() instanceof ServerLevel serverLevel
-              && getCamera().getItem() instanceof CameraItem
-              && !(camera.getItem() instanceof CameraItem)) {
-            for (ServerPlayer player : serverLevel.players()) {
-                if (player.containerMenu instanceof CameraOnStandAttachmentsMenu onStandAttachmentsMenu
-                      && onStandAttachmentsMenu.getStand().getId() == getId()) {
-                    player.closeContainer();
-                }
-            }
-        }
-
-        getEntityData().set(DATA_ID_CAMERA, camera);
-    }
-
-    public boolean isCameraActive() {
-        return getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera());
-    }
-
-    @Override
-    protected ItemStack getPlacedItemToDrop() {
-        return getCamera();
     }
 
     // --
@@ -175,49 +124,29 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
               .filter(this::isInRangeForPhoto);
     }
 
-    // -- Operator
-
-    public int getOperatorId() {
-        return getEntityData().get(DATA_ID_OPERATOR_ID);
-    }
-
-    public @Nullable CameraOperator operator() {
-        int id = getOperatorId();
-        return id >= 0 && level().getEntity(id) instanceof CameraOperator operator ? operator : null;
-    }
-
-    public void setOperator(@Nullable CameraOperator operator) {
-        getEntityData().set(DATA_ID_OPERATOR_ID, operator != null ? operator.asOperatorEntity().getId() : -1);
-    }
-
-    // -- Holder
+    // -- Camera Holder
 
     public boolean isInRangeForPhoto(Player player) {
         return player.distanceTo(this) < Config.Server.CAMERA_STAND_WORKING_RANGE.get();
     }
 
     @Override
-    public Optional<Player> getPlayerExecutingExposure() {
+    public @Nullable Player getPlayerExecutingExposure() {
         if (Config.Server.CAMERA_STAND_FALLBACK_TO_OTHER_PLAYERS.get()) {
-            return getOwnerPlayer().filter(this::isInRangeForPhoto).or(this::getClosestPlayerInRange);
+            return getOwnerPlayer().filter(this::isInRangeForPhoto).or(this::getClosestPlayerInRange).orElse(null);
         } else {
-            return getOwnerPlayer().filter(this::isInRangeForPhoto);
+            return getOwnerPlayer().filter(this::isInRangeForPhoto).orElse(null);
         }
     }
 
     @Override
-    public Optional<Player> getPlayerAwardedForExposure() {
-        return getOwnerPlayer().or(this::getClosestPlayerInRange);
+    public @Nullable Player getPlayerAwardedForExposure() {
+        return getOwnerPlayer().or(this::getClosestPlayerInRange).orElse(null);
     }
 
     @Override
-    public @NotNull Entity getExposureAuthorEntity() {
+    public @NotNull Entity getExposureAuthor() {
         return getOwnerPlayer().or(this::getClosestPlayerInRange).map(pl -> (Entity) pl).orElse(this);
-    }
-
-    @Override
-    public Optional<CameraOperator> getExposureCameraOperator() {
-        return Optional.ofNullable(operator());
     }
 
     // -- Interact
@@ -233,7 +162,6 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
         if (isMalfunctioned()) {
             if (!isClientSide()) {
                 setMalfunctioned(false);
-                player.displayClientMessage(Component.translatable("gui.exposure.camera_stand.malfunction_fixed"), true);
                 playSound(SoundEvents.SMITHING_TABLE_USE, 0.9f, 1.3f);
                 showRepairingParticles();
             }
@@ -261,17 +189,24 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
                   : InteractionResult.CONSUME;
         }
 
-        startControlling(player);
+        if (!isClientSide()) {
+            if (getOwnerPlayerUuid().equals(Util.NIL_UUID)) {
+                setOwnerPlayer(player);
+            }
+
+            forceItemUpdateOnClient();
+            player.openExposureViewfinder(new ControlledViewfinderOnStand(player, this));
+        }
         return InteractionResult.CONSUME; // To not cause arm swing, which causes viewfinder use/attack animation.
     }
 
     @Override
     protected InteractionResult handleSneakingInteraction(Player player, InteractionHand hand) {
         if (isOnCooldown()) return InteractionResult.FAIL;
-        if (!(getCamera().getItem() instanceof CameraItem cameraItem)) return InteractionResult.PASS;
+        ItemStack cameraStack = getItem();
+        if (!(cameraStack.getItem() instanceof CameraItem cameraItem)) return InteractionResult.PASS;
 
         ItemStack handStack = player.getItemInHand(hand);
-        ItemStack cameraStack = getCamera();
 
         if (cameraItem.getShutter().isOpen(cameraStack)) {
             return InteractionResult.FAIL;
@@ -293,12 +228,13 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
         }
 
         cameraItem.getTimer().stop(cameraStack);
-        forceUpdate();
+        forceItemUpdateOnClient();
         return result;
     }
 
     public boolean canUse(Player player) {
-        return (operator() == null || player.equals(operator())) && level().players().stream()
+        //TODO: review
+        return (getOperator() == null || player.equals(getOperator())) && level().players().stream()
               .filter(pl -> !pl.equals(player))
               .noneMatch(pl -> pl.containerMenu instanceof CameraOnStandAttachmentsMenu);
     }
@@ -310,7 +246,7 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
             return InteractionResult.FAIL;
         }
 
-        ItemStack cameraStack = getCamera();
+        ItemStack cameraStack = getItem();
 
         if (cameraStack.isEmpty() || !(cameraStack.getItem() instanceof CameraItem cameraItem))
             return InteractionResult.FAIL;
@@ -340,7 +276,7 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
                 }
             };
 
-            forceUpdate();
+            forceItemUpdateOnClient();
 
             Platform.openMenu(serverPlayer, menuProvider, buffer -> buffer.writeInt(getId()));
         }
@@ -351,69 +287,31 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
         return InteractionResult.SUCCESS;
     }
 
-    public void startControlling(Player player) {
-        setOperator(player);
-
-        if (getOwnerPlayerUuid().equals(Util.NIL_UUID)) {
-            setOwnerPlayer(player);
-        }
-
-        if (isClientSide()) {
-            Minecrft.stopPlayerMovement();
-            Mouse.setControlledStand(this);
-        } else {
-            forceUpdate();
-        }
-
-        if (getCamera().getItem() instanceof CameraItem cameraItem) {
-            cameraItem.activateOnStand(player, getCamera(), this);
-            if (isClientSide()) {
-                CameraClient.setCameraEntity(this);
-            }
-        }
-    }
-
-    public void stopControlling() {
-        CameraOperator operator = operator();
-
-        if (isClientSide()) {
-            Mouse.setControlledStand(null);
-            visualYRot = getYRot();
-            visualXRot = getXRot();
-        }
-
-        if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera())) {
-            Entity operatorEntity = operator != null ? operator.asOperatorEntity() : this;
-            cameraItem.deactivate(operatorEntity, this, getCamera());
-        }
-
-        if (operator != null) {
-            if (isClientSide()) {
-                CameraClient.resetCameraEntity();
-            } else if (operator instanceof ServerPlayer serverPlayer) {
-                // This method is usually called on both sides, but in the case of client/server desync,
-                // (which is sometimes happening on contraptions)
-                // this will ensure that client will be updated properly, otherwise cameraEntity will not be set back to player.
-                Packets.sendToClient(new ClientboundCameraStandStopControllingPacket(this.getId()), serverPlayer);
-            }
-        }
-
-        setOperator(null);
-
-        if (!isClientSide()) {
-            forceUpdate();
+    @Override
+    public void openViewfinder(ViewfinderOperator operator) {
+        super.openViewfinder(operator);
+        if (getItem().getItem() instanceof CameraItem camera) {
+            camera.openViewfinder((Entity) operator, this, getItem());
         }
     }
 
     @Override
+    public void closeViewfinder() {
+        if (getItem().getItem() instanceof CameraItem camera) {
+            camera.closeViewfinder((Entity) getOperator(), this, getItem());
+        }
+        super.closeViewfinder();
+    }
+
+    @Override
     public boolean activate() {
-        if (!isOnCooldown() && !isMalfunctioned() && getCamera().getItem() instanceof CameraItem cameraItem) {
-            getPlayerExecutingExposure()
-                  .filter(playa -> !shouldMalfunction(playa))
-                  .ifPresentOrElse(
-                        playa -> cameraItem.release(this, getCamera()),
-                        this::malfunction);
-            forceUpdate();
+        if (!isOnCooldown() && !isMalfunctioned() && getItem().getItem() instanceof CameraItem cameraItem) {
+            if (getPlayerExecutingExposure() instanceof Player executingPlayer && !shouldMalfunction(executingPlayer)) {
+                cameraItem.release(this, getItem());
+                forceItemUpdateOnClient();
+            } else {
+                malfunction();
+            }
             return true;
         }
         return false;
@@ -421,7 +319,7 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
 
     protected boolean shouldMalfunction(Player player) {
         if (!Config.Server.CAMERA_STAND_FALLBACK_TO_OTHER_PLAYERS_PROJECTOR.get()
-              && Attachment.FILTER.get(getCamera()).getItem() instanceof InterplanarProjectorItem
+              && Attachment.FILTER.get(getItem()).getItem() instanceof InterplanarProjectorItem
               && !player.getUUID().equals(getOwnerPlayerUuid())) {
             return true;
         }
@@ -430,9 +328,12 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
     }
 
     protected void malfunction() {
-        if (getCamera().isEmpty()) return;
+        if (getItem().isEmpty()) return;
+        //TODO: malfunction can occur not only from range, should change this:
         if (Config.Server.CAMERA_STAND_RANGE_MALFUNCTION.isFalse()) return;
-        stopControlling();
+        if (getOperator() != null) {
+            getOperator().closeExposureViewfinder();
+        }
         setMalfunctioned(true);
         playSound(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get());
     }
@@ -452,23 +353,23 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
             return;
         }
 
-        if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.tick(this, getCamera())) {
-            forceUpdate();
+        if (getItem().getItem() instanceof CameraItem cameraItem && cameraItem.tick(this, getItem())) {
+            forceItemUpdateOnClient();
         }
 
-        @Nullable CameraOperator operator = operator();
-        if (operator == null) {
-            if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera())) {
-                cameraItem.deactivate(this, this, getCamera());
-            }
-        } else {
-            if (!isInInteractionRange(operator.asOperatorEntity())
-                  || getCamera().isEmpty()
-                  || (getCamera().getItem() instanceof CameraItem && !isCameraActive() && !(operator instanceof Player player
-                  && player.containerMenu instanceof CameraOnStandAttachmentsMenu))) {
-                stopControlling();
-            }
-        }
+//        @Nullable CameraOperator operator = getExposureCameraOperator().orElse(null);
+//        if (operator == null) {
+//            if (getItem().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getItem())) {
+//                cameraItem.deactivate(this, this, getItem());
+//            }
+//        } else {
+////            if (!isInInteractionRange(operator.asOperatorEntity())
+////                  || getItem().isEmpty()
+////                  || (getItem().getItem() instanceof CameraItem && !isCameraActive() && !(operator instanceof Player player
+////                  && player.containerMenu instanceof CameraOnStandAttachmentsMenu))) {
+//////                stopControlling();
+////            }
+//        }
     }
 
     protected void showRepairingParticles() {
@@ -488,57 +389,24 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
         }
     }
 
-    @Override
-    protected boolean shouldConvertToEmptyStand() {
-        return getCamera().isEmpty();
-    }
-
     // --
-
-    /**
-     * Forces data sync to the client.
-     */
-    public void forceUpdate() {
-        getEntityData().set(DATA_ID_CAMERA, getCamera(), true);
-    }
 
     @Override
     public boolean isControlledByLocalInstance() {
-        return operator() instanceof Player player && player.isLocalPlayer() || super.isControlledByLocalInstance();
+        return getOperator() instanceof Player player && player.isLocalPlayer() || super.isControlledByLocalInstance();
     }
-
-    // --
-
-    @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        this.setPos(x, y, z);
-        // this method is called when client receives packet from server,
-        // and it makes camera rotation jump around and be janky.
-        // we sync rotations manually instead
-        // this.setRot(yRot, xRot);
-    }
-
-    @Override
-    public void syncRotationToClients() {
-        Packets.sendToClients(new ClientboundEquipmentStandSyncRotationsPacket(getId(), getYRot(), getXRot()), pl -> pl.getId() != getOperatorId());
-    }
-
-//    public void syncRotationToClientsIfNeeded() {
-//        if (isClientSide()) return;
-//        if (operator() != null || (tickCount % 10 == 0)) {
-//            syncRotationToClients(pl -> pl.getId() != getOperatorId());
-//        }
-//    }
 
     // -- Save/Load
+
+    @Override
+    protected String getItemSaveKey() {
+        return "Camera";
+    }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
 
-        if (!getCamera().isEmpty()) {
-            tag.put("Camera", getCamera().save(registryAccess()));
-        }
         tag.putInt("CooldownTime", getCooldownTime());
         tag.putInt("Cooldown", getCooldown());
         tag.putBoolean("Malfunctioned", isMalfunctioned());
@@ -552,7 +420,6 @@ public class CameraStand extends EquipmentStand implements RotatableEquipmentSta
     protected void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
 
-        setCamera(ItemStack.parseOptional(registryAccess(), tag.getCompound("Camera")));
         setCooldownTime(tag.getInt("CooldownTime"));
         setCooldown(tag.getInt("Cooldown"));
         setMalfunctioned(tag.getBoolean("Malfunctioned"));

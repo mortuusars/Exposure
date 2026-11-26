@@ -281,7 +281,7 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
         if (isMouseOver(flash, x, y)) {
             guiGraphics.renderTooltip(font, getTooltipLines(translate("flash.tooltip")), x, y);
         } else if (isMouseOver(viewfinder, x, y)) {
-            Component controlsKey = translateKey(Keyboard.getCameraControlsKey(), ChatFormatting.GRAY);
+            Component controlsKey = translateKey(Keyboard.getCameraControlsKeyMapping(), ChatFormatting.GRAY);
             Component middleClick = Config.Client.VIEWFINDER_MIDDLE_CLICK_CONTROLS.get()
                   ? translate("viewfinder.tooltip.or_middle_click")
                   : Component.empty();

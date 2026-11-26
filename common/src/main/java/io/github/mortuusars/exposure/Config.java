@@ -1,6 +1,7 @@
 package io.github.mortuusars.exposure;
 
 import io.github.mortuusars.exposure.client.capture.task.UrlLoading;
+import io.github.mortuusars.exposure.client.viewfinder.camera.SelfieArmorVisibility;
 import io.github.mortuusars.exposure.world.block.FlashBlock;
 import io.github.mortuusars.exposure.world.camera.component.FocalRange;
 import io.github.mortuusars.mortaar.util.color.Color;
@@ -272,30 +273,22 @@ public class Config {
         public static final ModConfigSpec.BooleanValue PHOTOGRAPH_SHOW_PHOTOGRAPHER_IN_TOOLTIP;
         public static final ModConfigSpec.BooleanValue PHOTOGRAPH_IN_HAND_HIDE_CROSSHAIR;
         public static final ModConfigSpec.BooleanValue CAMERA_STAND_TOOLTIP;
-
-        // UI - ALBUM
         public static final ModConfigSpec.BooleanValue ALBUM_PHOTOS_COUNT_TOOLTIP;
-        public static final ModConfigSpec.ConfigValue<String> ALBUM_FONT_MAIN_COLOR;
-        public static final ModConfigSpec.ConfigValue<String> ALBUM_FONT_SECONDARY_COLOR;
-        public static final ModConfigSpec.ConfigValue<String> ALBUM_SELECTION_COLOR;
-        public static final ModConfigSpec.ConfigValue<String> ALBUM_SELECTION_UNFOCUSED_COLOR;
 
         // VIEWFINDER
         public static final ModConfigSpec.BooleanValue VIEWFINDER_MIDDLE_CLICK_CONTROLS;
         public static final ModConfigSpec.DoubleValue VIEWFINDER_ZOOM_SENSITIVITY_INFLUENCE;
-        public static final ModConfigSpec.ConfigValue<String> VIEWFINDER_BACKGROUND_COLOR;
-        public static final ModConfigSpec.ConfigValue<String> VIEWFINDER_FONT_MAIN_COLOR;
-        public static final ModConfigSpec.ConfigValue<String> VIEWFINDER_FONT_SECONDARY_COLOR;
-        public static final ModConfigSpec.BooleanValue HIDE_HUD_WHILE_IN_VIEWFINDER;
+        public static final ModConfigSpec.BooleanValue HIDE_GUI_IN_VIEWFINDER;
         public static final ModConfigSpec.IntValue VIEWFINDER_STATUS_ICON_OFFSET_X;
         public static final ModConfigSpec.IntValue VIEWFINDER_STATUS_ICON_OFFSET_Y;
+        public static final ModConfigSpec.EnumValue<SelfieArmorVisibility> VIEWFINDER_ARMOR_VISIBILITY;
 
         // CAPTURE
         public static final ModConfigSpec.BooleanValue KEEP_POST_EFFECT;
         public static final ModConfigSpec.IntValue FLASH_CAPTURE_DELAY_TICKS;
         public static final ModConfigSpec.BooleanValue DIRECT_CAPTURE;
         public static final ModConfigSpec.IntValue DIRECT_CAPTURE_DELAY_FRAMES;
-        public static final ModConfigSpec.BooleanValue FILE_LOADING_ONLY_RELATIVE_TO_EXPOSURES_DIR;
+        public static final ModConfigSpec.BooleanValue FILE_LOADING_ONLY_RELATIVE_TO_GAME_DIR;
         public static final ModConfigSpec.EnumValue<UrlLoading> URL_LOADING;
         public static final ModConfigSpec.ConfigValue<List<? extends String>> URL_LOADING_ALLOWED_DOMAINS;
         public static final ModConfigSpec.ConfigValue<List<? extends String>> URL_LOADING_ALLOWED_SUBDOMAINS;
@@ -362,19 +355,6 @@ public class Config {
                         .comment("Album will show how many photographs it contains in a tooltip.")
                         .define("album_show_photos_count", true);
 
-                {
-                    builder.push("album");
-                    ALBUM_FONT_MAIN_COLOR = builder
-                            .comment("Color in hex format. AARRGGBB.").define("font_main_color", "FFB59774");
-                    ALBUM_FONT_SECONDARY_COLOR = builder
-                            .comment("Color in hex format. AARRGGBB.").define("font_secondary_color", "FFEFE4CA");
-                    ALBUM_SELECTION_COLOR = builder
-                            .comment("Color in hex format. AARRGGBB.").define("selection_color", "FF8888FF");
-                    ALBUM_SELECTION_UNFOCUSED_COLOR = builder
-                            .comment("Color in hex format. AARRGGBB.").define("selection_unfocused_color", "FFBBBBFF");
-                    builder.pop();
-                }
-
                 builder.pop();
             }
 
@@ -390,21 +370,19 @@ public class Config {
                                 "0 - no change to sensitivity. 1 - full effect.",
                                 "Default: 0.75")
                         .defineInRange("zoom_sensitivity_influence", 0.75, 0.0, 1.0);
-                VIEWFINDER_BACKGROUND_COLOR = builder
-                        .comment("Color in hex format. AARRGGBB.").define("background_color", "FA1F1D1B");
-                VIEWFINDER_FONT_MAIN_COLOR = builder
-                        .comment("Color in hex format. AARRGGBB.").define("font_main_color", "FF2B2622");
-                VIEWFINDER_FONT_SECONDARY_COLOR = builder
-                        .comment("Color in hex format. AARRGGBB.").define("font_secondary_color", "FF7A736C");
-                HIDE_HUD_WHILE_IN_VIEWFINDER = builder
+                HIDE_GUI_IN_VIEWFINDER = builder
                         .comment("HUD will be hidden while looking through viewfinder. Default: true")
-                        .define("hide_hud_while_in_viewfinder", true);
+                        .define("hide_gui_in_viewfinder", true);
                 VIEWFINDER_STATUS_ICON_OFFSET_X = builder
                         .comment("X offset of a viewfinder status icon. Default: 0")
                         .defineInRange("status_icon_offset_x", 0, -999, 999);
                 VIEWFINDER_STATUS_ICON_OFFSET_Y = builder
                         .comment("Y offset of a viewfinder status icon. Default: 0")
                         .defineInRange("status_icon_offset_y", 0, -999, 999);
+                VIEWFINDER_ARMOR_VISIBILITY = builder
+                      .comment("Controls the armor visibility while looking through the viewfinder in selfie mode.",
+                            "This setting is toggleable in the viewfinder interface.")
+                      .defineEnum("selfie_armor_visibility", SelfieArmorVisibility.SHOW_ALL);
                 builder.pop();
             }
 
@@ -436,7 +414,7 @@ public class Config {
                 {
                     builder.push("loading");
 
-                    FILE_LOADING_ONLY_RELATIVE_TO_EXPOSURES_DIR = builder
+                    FILE_LOADING_ONLY_RELATIVE_TO_GAME_DIR = builder
                           .comment("Loading from file will only accept a path relative to game directory, when on the dedicated server (multiplayer).",
                                 "This option is for protection against malicious actions using Projector or load commands.",
                                 "Default: false")

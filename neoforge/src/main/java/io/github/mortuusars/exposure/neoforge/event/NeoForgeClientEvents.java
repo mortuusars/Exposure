@@ -49,7 +49,7 @@ public class NeoForgeClientEvents {
             event.registerEntityRenderer(Exposure.EntityTypes.EQUIPMENT_STAND.get(), EquipmentStandRenderer::new);
             event.registerEntityRenderer(Exposure.EntityTypes.CAMERA_STAND.get(), CameraStandRenderer::new);
             event.registerEntityRenderer(Exposure.EntityTypes.FLASH_STAND.get(), FlashStandRenderer::new);
-            event.registerEntityRenderer(Exposure.EntityTypes.TELESCOPE_STAND.get(), TelescopeStandRenderer::new);
+            event.registerEntityRenderer(Exposure.EntityTypes.SPYGLASS_STAND.get(), SpyglassStandRenderer::new);
         }
 
         @SubscribeEvent

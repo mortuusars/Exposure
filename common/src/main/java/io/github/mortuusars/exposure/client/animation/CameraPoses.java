@@ -1,7 +1,7 @@
 package io.github.mortuusars.exposure.client.animation;
 
+import io.github.mortuusars.exposure.world.entity.stand.ViewfinderStand;
 import io.github.mortuusars.mortaar.client.Minecrft;
-import io.github.mortuusars.exposure.world.entity.CameraOperator;
 import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
 import io.github.mortuusars.mortaar.util.Easing;
 import net.minecraft.client.CameraType;
@@ -76,7 +76,7 @@ public class CameraPoses {
         model.hat.copyFrom(model.head);
     }
 
-    public void applyStand(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, CameraStand stand) {
+    public void applyStand(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, ViewfinderStand stand) {
         boolean rightHanded = arm == HumanoidArm.RIGHT;
 
         ModelPart mainHand = rightHanded ? model.rightArm : model.leftArm;
@@ -108,10 +108,10 @@ public class CameraPoses {
     }
 
     public float getCameraActionProgress(LivingEntity entity) {
-        if (entity instanceof CameraOperator operator) {
-            float partialTick = Minecrft.get().getTimer().getGameTimeDeltaPartialTick(true);
-            return operator.getExposureCameraActionAnim(partialTick);
-        }
+//        if (entity instanceof CameraOperator operator) {
+//            float partialTick = Minecrft.get().getTimer().getGameTimeDeltaPartialTick(true);
+//            return operator.getExposureCameraActionAnim(partialTick);
+//        }
         return 0F;
     }
 

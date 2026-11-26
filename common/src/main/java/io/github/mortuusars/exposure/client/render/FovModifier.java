@@ -1,8 +1,7 @@
 package io.github.mortuusars.exposure.client.render;
 
-import io.github.mortuusars.exposure.client.camera.CameraClient;
 import io.github.mortuusars.exposure.client.animation.Animation;
-import io.github.mortuusars.exposure.client.camera.viewfinder.Viewfinder;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 import io.github.mortuusars.mortaar.util.Easing;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
@@ -14,22 +13,8 @@ public class FovModifier {
     private static double overrideFov = -1;
 
     public static boolean shouldOverride() {
-        return overrideFov != -1 || (CameraClient.viewfinder() != null && CameraClient.viewfinder().isLookingThrough());
-    }
-
-    public static double modify(double originalValue) {
-        if (overrideFov != -1) {
-            return overrideFov;
-        }
-
-        Viewfinder viewfinder = CameraClient.viewfinder();
-        if (viewfinder == null || !viewfinder.isLookingThrough()) {
-            return restoreToOriginal(originalValue);
-        }
-
-        restoringAnimation = null;
-        lastFov = viewfinder.zoom().getCurrentFov();
-        return lastFov;
+        return overrideFov != -1
+              || (ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinder && viewfinder.isLookingThrough());
     }
 
     /**
@@ -41,6 +26,24 @@ public class FovModifier {
 
     public static void cancelOverride() {
         overrideFov = -1;
+    }
+
+    // --
+
+    public static double modify(double originalValue) {
+        if (overrideFov != -1) {
+            return overrideFov;
+        }
+
+        @Nullable ViewfinderInterface viewfinder = ViewfinderInterface.getCurrent();
+        if (viewfinder == null || !viewfinder.isLookingThrough()) {
+            //TODO: test with stand and in hand
+            return restoreToOriginal(originalValue);
+        }
+
+        restoringAnimation = null;
+        lastFov = viewfinder.getZoom().getCurrentFov();
+        return lastFov;
     }
 
     private static double restoreToOriginal(double originalValue) {

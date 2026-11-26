@@ -5,7 +5,6 @@
   "minVersion": "0.8",
   "client": [
     "client.AnvilScreenMixin",
-    "client.CameraMixin",
     "client.GuiMixin",
     "client.HumanoidModelMixin",
     "client.ItemFrameRendererMixin",
@@ -14,8 +13,6 @@
     "client.KeyBindTooltipMixin",
     "client.KeyboardHandlerMixin",
     "client.KeyMappingMixin",
-    "client.LocalPlayerMixin",
-    "client.MinecraftMixin",
     "client.MultiPlayerGameModeMixin",
     "client.capture.DebugRendererMixin",
     "client.capture.GameRendererExtension",
@@ -25,24 +22,25 @@
     "client.compat.iris.PipelineManagerMixin",
     "client.control.MouseHandlerMixin",
     "compat.easy_anvils.ModAnvilScreenMixin",
-    "telescope_stand.GameRendererMixin"
+    "viewfinder.CameraMixin",
+    "viewfinder.LocalPlayerMixin",
+    "viewfinder.MinecraftMixin"
   ],
   "mixins": [
     "AnvilMenuMixin",
-    "BoatMixin",
     "LecternBlockEntityAccessor",
     "LecternBlockEntityMixin",
     "LecternMixin",
-    "LivingEntityMixin",
     "MinecraftServerMixin",
-    "PlayerMixin",
-    "PotionContentsMixin",
     "ServerEntityMixin",
     "ServerGamePacketListenerMixin",
     "ServerPlayerMixin",
+    "change_potion_color.PotionContentsMixin",
     "client.control.EntityMixin",
     "compat.easy_anvils.ModAnvilMenuMixin",
-    "telescope_stand.PlayerMixin"
+    "stand.BoatMixin",
+    "viewfinder.LivingEntityMixin",
+    "viewfinder.PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -2,7 +2,7 @@ package io.github.mortuusars.exposure.world.camera.frame;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
@@ -39,7 +39,7 @@ public final class Photographer {
     }
 
     public Photographer(CameraHolder cameraHolder) {
-        Entity owner = cameraHolder.getExposureAuthorEntity();
+        Entity owner = cameraHolder.getExposureAuthor();
         this.name = owner instanceof Player ? owner.getScoreboardName() : EntityType.getKey(owner.getType()).toString();
         // UUID of non-player entities are not recorded because they are usually short-lived.
         this.uuid = owner instanceof Player ? owner.getUUID() : Util.NIL_UUID;

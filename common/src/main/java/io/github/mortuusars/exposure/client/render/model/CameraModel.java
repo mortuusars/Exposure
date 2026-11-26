@@ -1,6 +1,8 @@
 package io.github.mortuusars.exposure.client.render.model;
 
 import io.github.mortuusars.exposure.ExposureClient;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
+import io.github.mortuusars.exposure.client.viewfinder.camera.CameraViewfinderInterface;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.world.item.camera.Attachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -28,13 +30,16 @@ public class CameraModel {
         List<BakedModel> models = new ArrayList<>();
 
         if (camera.isInSelfieMode(stack)) {
-            if (entity != null && entity.equals(Minecrft.get().getCameraEntity())) {
+            if (entity != null
+                  && entity.equals(Minecrft.get().getCameraEntity())
+                  && ViewfinderInterface.getCurrent() instanceof CameraViewfinderInterface cameraInterface
+                  && cameraInterface.getSelfie().isInSelfieMode()) {
                 return Platform.Client.getModel(ExposureClient.Models.SELFIE_STICK);
             }
 
             original = Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_SELFIE, stack, level, entity, seed);
             models.add(Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_SELFIE_STICK, stack, level, entity, seed));
-        } else if (camera.isActive(stack)) {
+        } else if (camera.isViewfinderOpen(stack)) {
             original = Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_ACTIVE, stack, level, entity, seed);
             models.add(Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_VIEWFINDER, stack, level, entity, seed));
         }

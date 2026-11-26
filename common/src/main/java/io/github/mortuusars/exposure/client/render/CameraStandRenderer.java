@@ -27,7 +27,7 @@ public class CameraStandRenderer<T extends CameraStand> extends EquipmentStandRe
     protected void renderItem(T entity, float entityYaw, float entityPitch, float partialTick,
                               PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         poseStack.pushPose();
-        ItemStack item = entity.getCamera();
+        ItemStack item = entity.getItem();
         float scale = item.getItem() instanceof CameraItem cameraItem ? cameraItem.getScaleOnStand() : 0.4f;
         poseStack.scale(scale, scale, scale);
         poseStack.translate(0, 0.5, 0);

@@ -1,6 +1,6 @@
 package io.github.mortuusars.exposure.client.capture.action;
 
-import io.github.mortuusars.exposure.client.camera.CameraClient;
+import io.github.mortuusars.exposure.client.util.CameraUtils;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -17,11 +17,11 @@ public class SetCameraEntityAction implements CaptureAction {
     @Override
     public void beforeCapture() {
         cameraEntityBeforeCapture = Minecrft.get().getCameraEntity();
-        CameraClient.setCameraEntity(cameraEntity);
+        CameraUtils.setCameraEntity(cameraEntity);
     }
 
     @Override
     public void afterCapture() {
-        CameraClient.setCameraEntity(cameraEntityBeforeCapture);
+        CameraUtils.setCameraEntity(cameraEntityBeforeCapture);
     }
 }

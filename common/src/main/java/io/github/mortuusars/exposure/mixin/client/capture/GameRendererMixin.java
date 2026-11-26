@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.mortuusars.exposure.ExposureClient;
 import io.github.mortuusars.exposure.client.render.FovModifier;
 import io.github.mortuusars.exposure.client.util.Shader;
-import io.github.mortuusars.exposure.event.ClientEvents;
+import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
@@ -20,6 +20,10 @@ public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At(value = "INVOKE",
           target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
     void onRender(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
+        if (ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinderInterface) {
+            viewfinderInterface.renderTick();
+        }
+
         // Processing viewfinder shader should be done before capturing
         // otherwise Direct capture method will not be affected by it.
         Shader.processForGameRenderer();
@@ -28,6 +32,9 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "resize", at = @At(value = "HEAD"))
     void onResize(int width, int height, CallbackInfo ci) {
+        if (ViewfinderInterface.getCurrent() instanceof ViewfinderInterface viewfinderInterface) {
+            viewfinderInterface.resize(width, height);
+        }
         Shader.resize(width, height);
     }
 

@@ -6,21 +6,21 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureServer;
+import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCaptureStartDebugRGBPacket;
 import io.github.mortuusars.exposure.util.PointOfView;
 import io.github.mortuusars.exposure.world.camera.*;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureParameters;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureType;
-import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
 import io.github.mortuusars.exposure.world.camera.frame.EntitiesInFrame;
-import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.camera.frame.Frame;
+import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
+import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
-import io.github.mortuusars.exposure.world.camera.frame.Frame;
-import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundClearRenderingCachePacket;
-import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCaptureStartDebugRGBPacket;
+import io.github.mortuusars.mortaar.util.ItemAndStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -70,13 +70,15 @@ public class DebugCommand {
     private static int exposeRGB(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
 
-        @Nullable Camera cameraInHand = CameraInHand.find(player);
-        if (cameraInHand == null || cameraInHand.isEmpty() || !(cameraInHand.getItemStack().getItem() instanceof CameraItem cameraItem)) {
+        @Nullable ItemAndStack<CameraItem> camera = findCameraInHand(player);
+
+        if (camera == null) {
             context.getSource().sendFailure(Component.translatable("command.exposure.debug.expose_rgb.fail.wrong_item"));
             return 0;
         }
 
-        ItemStack cameraStack = cameraInHand.getItemStack();
+        CameraItem cameraItem = camera.getItem();
+        ItemStack cameraStack = camera.getItemStack();
 
         List<CaptureParameters> properties = new ArrayList<>();
 
@@ -85,13 +87,13 @@ public class DebugCommand {
             String exposureId = ExposureIdentifier.createId(player, channel.getSerializedName());
 
             CaptureParameters params = new CaptureParameters.Builder(exposureId)
-                    .setCameraID(cameraInHand.getId())
+                    .setCameraID(CameraId.ofStack(cameraStack))
                     .setCameraHolder(player)
                     .setFov(cameraItem.getFov(player.level(), cameraStack))
                     .setCropFactor(cameraItem.getCropFactor())
                     .setFilmProperties(cameraItem.getFilmProperties(cameraStack).withType(ExposureType.BLACK_AND_WHITE))
                     .setChromaticChannel(channel)
-                    .extraData(CaptureParameters.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrElse(cameraStack, ShutterSpeed.DEFAULT))
+                    .extraData(CaptureParameters.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrDefault(cameraStack))
                     .build();
 
             properties.add(params);
@@ -123,6 +125,16 @@ public class DebugCommand {
         context.getSource().sendSuccess(() -> Component.translatable("command.exposure.debug.expose_rgb.success.capturing"), true);
 
         return 0;
+    }
+
+    public static @Nullable ItemAndStack<CameraItem> findCameraInHand(LivingEntity entity) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack itemInHand = entity.getItemInHand(hand);
+            if (itemInHand.getItem() instanceof CameraItem cameraItem) {
+                return new ItemAndStack<>(itemInHand);
+            }
+        }
+        return null;
     }
 
     private static int chromaticFromLastThreeExposures(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
