@@ -101,7 +101,7 @@ public class CameraViewfinderInterface extends ViewfinderInterface {
         return super.canAttack() &&
               // This is to not cause an error, since we check the server config.
               // TODO: Should move this check somewhere else.
-              Minecrft.get().getCurrentServer() != null && Config.Server.CAMERA_VIEWFINDER_ATTACK.get();
+              Config.Server.SPEC.isLoaded() && Config.Server.CAMERA_VIEWFINDER_ATTACK.get();
     }
 
     @Override
