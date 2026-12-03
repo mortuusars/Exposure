@@ -304,6 +304,11 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
     }
 
     @Override
+    public boolean activate(@Nullable Player player) {
+        return activate();
+    }
+
+    @Override
     public boolean activate() {
         if (!isOnCooldown() && !isMalfunctioned() && getItem().getItem() instanceof CameraItem cameraItem) {
             if (getPlayerExecutingExposure() instanceof Player executingPlayer && !shouldMalfunction(executingPlayer)) {

@@ -98,9 +98,8 @@ public class EquipmentStandRenderer<T extends EquipmentStand> extends EntityRend
         poseStack.popPose();
 
         poseStack.pushPose();
-        poseStack.translate(0, 0.125 * MOUNT_SCALE, 0);
+        poseStack.translate(0, 0.125, 0);
         renderItem(entity, entityYaw, entityPitch, partialTick, poseStack, bufferSource, packedLight);
-
         poseStack.popPose();
 
         poseStack.popPose();

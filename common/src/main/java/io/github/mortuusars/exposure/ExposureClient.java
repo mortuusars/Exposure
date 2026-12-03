@@ -156,6 +156,11 @@ public class ExposureClient {
         public static final ModelResourceLocation CLEAR_PHOTOGRAPH_FRAME_LARGE = register("block/glass_photograph_frame_large");
         public static final ModelResourceLocation CAMERA_STAND = register("block/camera_stand");
         public static final ModelResourceLocation CAMERA_STAND_MOUNT = register("block/camera_stand_mount");
+        public static final ModelResourceLocation FLASH_ON_STAND = register("block/flash_on_stand");
+        public static final ModelResourceLocation FLASH_ON_STAND_LIT = register("block/flash_on_stand_lit");
+        public static final ModelResourceLocation FLASH_ON_STAND_SENSOR = register("block/flash_on_stand_sensor");
+        public static final ModelResourceLocation FLASH_ON_STAND_SENSOR_PRIMED = register("block/flash_on_stand_sensor_primed");
+        public static final ModelResourceLocation SPYGLASS_ON_STAND = register("block/spyglass_on_stand");
 
         public static ModelResourceLocation register(String path) {
             ModelResourceLocation location = new ModelResourceLocation(Exposure.resource(path), "standalone");

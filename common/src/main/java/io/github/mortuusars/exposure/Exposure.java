@@ -446,8 +446,8 @@ public class Exposure {
 
         public static final Supplier<EntityType<CameraStand>> CAMERA_STAND = REGISTRAR.entityType("camera_stand",
               CameraStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.6f, 1.6f)
-                    .eyeHeight(1.40625f));
+                    .sized(0.6f, 1.55f)
+                    .eyeHeight(1.389375f));
 
         public static final Supplier<EntityType<FlashStand>> FLASH_STAND = REGISTRAR.entityType("flash_stand",
               FlashStand::new, MobCategory.MISC, false, builder -> builder
@@ -456,8 +456,8 @@ public class Exposure {
 
         public static final Supplier<EntityType<SpyglassStand>> SPYGLASS_STAND = REGISTRAR.entityType("spyglass_stand",
               SpyglassStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.6f, 1.6f)
-                    .eyeHeight(1.40625f));
+                    .sized(0.6f, 1.55f)
+                    .eyeHeight(1.35f));
 
         static void init() {
         }

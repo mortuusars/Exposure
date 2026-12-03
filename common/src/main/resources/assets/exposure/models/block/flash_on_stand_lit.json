@@ -1,0 +1,7 @@
+{
+	"parent": "exposure:block/flash_on_stand",
+	"textures": {
+		"texture": "exposure:block/flash_on_stand_lit",
+		"particle": "exposure:block/flash_on_stand_lit"
+	}
+}
