@@ -2,7 +2,7 @@ package io.github.mortuusars.exposure.world.entity.stand;
 
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.world.block.FlashBlock;
-import io.github.mortuusars.exposure.world.item.camera.Flash;
+import io.github.mortuusars.exposure.world.item.camera.FlashComponent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -173,9 +173,9 @@ public class FlashStand extends EquipmentStand /*implements RotatableEquipmentSt
         }
 
         if (level() instanceof ServerLevel level) {
-            Flash flash = new Flash();
+            FlashComponent flash = new FlashComponent();
             ServerPlayer owner = player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
-            if (flash.fire(level, getEyePosition(), getLookAngle(), owner, this)) {
+            if (flash.fire(level, getEyePosition(), getLookAngle(), owner, this, 45, 24)) {
                 startCooldown(flash.getCooldown());
                 setLitTime(FlashBlock.LIFETIME_TICKS);
             }

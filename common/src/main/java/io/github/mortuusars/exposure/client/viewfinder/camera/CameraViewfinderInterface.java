@@ -18,7 +18,8 @@ import java.util.Objects;
 
 public class CameraViewfinderInterface extends ViewfinderInterface {
     public static final String MAIN_FONT_COLOR = "viewfinder.camera.font.main";
-    public static final String HIGHLIGHT_FONT_COLOR = "viewfinder.camera.font.highlight";
+    public static final String EDGE_FONT_COLOR = "viewfinder.camera.font.edge";
+    public static final String EDGE_FOCUSED_FONT_COLOR = "viewfinder.camera.font.edge_focused";
 
     protected @Nullable ViewfinderSelfie selfie;
     protected @Nullable ViewfinderCameraFilterPostEffects postEffects;
@@ -124,6 +125,7 @@ public class CameraViewfinderInterface extends ViewfinderInterface {
     public void close() {
         super.close();
 //        // Saves the armor visibility setting
+        //TODO: fix
 //        Config.Client.SPEC.save();
     }
 }

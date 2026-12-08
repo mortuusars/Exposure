@@ -1,7 +1,8 @@
 {
   "viewfinder.camera.side": "#FA1A1917",
   "viewfinder.camera.font.main": "#2B2622",
-  "viewfinder.camera.font.highlight": "#7A736C",
+  "viewfinder.camera.font.edge": "#7A736C",
+  "viewfinder.camera.font.edge_focused": "#A29B97",
 
   "viewfinder.spyglass.side": "#FA1B1104",
 

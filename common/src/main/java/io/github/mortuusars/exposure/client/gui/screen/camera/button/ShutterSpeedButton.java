@@ -16,13 +16,15 @@ import java.util.function.Function;
 
 public class ShutterSpeedButton extends CycleButton<ShutterSpeed> {
     protected int mainFontColor;
-    protected int highlightFontColor;
+    protected int edgeFontColor;
+    protected int edgeFocusedFontColor;
 
     public ShutterSpeedButton(int x, int y, int width, int height, List<ShutterSpeed> values, @NotNull ShutterSpeed startingValue,
-                              Function<ShutterSpeed, WidgetSprites> spritesFunc, int mainFontColor, int highlightFontColor) {
+                              Function<ShutterSpeed, WidgetSprites> spritesFunc, int mainFontColor, int edgeFontColor, int edgeFocusedFontColor) {
         super(x, y, width, height, values, startingValue, spritesFunc, (button, newValue) -> {});
         this.mainFontColor = mainFontColor;
-        this.highlightFontColor = highlightFontColor;
+        this.edgeFontColor = edgeFontColor;
+        this.edgeFocusedFontColor = edgeFocusedFontColor;
     }
 
     @Override
@@ -47,7 +49,7 @@ public class ShutterSpeedButton extends CycleButton<ShutterSpeed> {
         int textWidth = font.width(text);
         int xPos = width / 2 - (textWidth / 2) + 1;
 
-        guiGraphics.drawString(font, text, getX() + xPos, getY() + 4, isHoveredOrFocused() ? 0xFFa29b97 : highlightFontColor, false);
+        guiGraphics.drawString(font, text, getX() + xPos, getY() + 4, isHoveredOrFocused() ? edgeFocusedFontColor : edgeFontColor, false);
         guiGraphics.drawString(font, text, getX() + xPos, getY() + 3, mainFontColor, false);
     }
 }

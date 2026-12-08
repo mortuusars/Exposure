@@ -39,6 +39,7 @@ public class FlashAction implements CaptureAction {
         }
     }
 
+    //TODO: doesn't support FlashStands. Rewrite this and CaptureParameters to support List<FlashOrigin> or List<Entity>, idk
     @Override
     public void afterCapture() {
         // Secondary task of this action is to spawn particles for the capturing player.
@@ -62,8 +63,8 @@ public class FlashAction implements CaptureAction {
         }
 
         // FLASH is omitted from the player held camera
-        if (cameraHolder instanceof CameraStand) {
-            level.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
-        }
+//        if (cameraHolder instanceof CameraStand) {
+//            level.addParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
+//        }
     }
 }

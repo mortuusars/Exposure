@@ -83,11 +83,14 @@ public class Exposure {
     public static final String ID = "exposure";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Registrar REGISTRAR = Register.registrar(ID);
+    public static Registrar REGISTRAR;
 
     public static final int MAX_ENTITIES_IN_FRAME = 10;
 
     public static void init() {
+        // Deferring registrar init because it breaks unit tests otherwise
+        REGISTRAR = Register.registrar(ID);
+
         Blocks.init();
         BlockEntityTypes.init();
         EntityTypes.init();
@@ -155,13 +158,7 @@ public class Exposure {
                     .sound(SoundType.WOOD)));
 
         public static final Supplier<FlashBlock> FLASH = REGISTRAR.block("flash",
-              () -> new FlashBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.AIR)
-                    .strength(-1.0F, 3600000.8F)
-                    .noLootTable()
-                    .mapColor(MapColor.NONE)
-                    .noOcclusion()
-                    .noCollission()
-                    .lightLevel(state -> 15)));
+              () -> new FlashBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.LIGHT)));
 
         static void init() {
         }
@@ -451,7 +448,7 @@ public class Exposure {
 
         public static final Supplier<EntityType<FlashStand>> FLASH_STAND = REGISTRAR.entityType("flash_stand",
               FlashStand::new, MobCategory.MISC, false, builder -> builder
-                    .sized(0.6f, 1.6f)
+                    .sized(0.6f, 1.75f)
                     .eyeHeight(1.40625f));
 
         public static final Supplier<EntityType<SpyglassStand>> SPYGLASS_STAND = REGISTRAR.entityType("spyglass_stand",

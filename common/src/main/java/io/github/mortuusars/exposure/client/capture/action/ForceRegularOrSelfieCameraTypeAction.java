@@ -10,6 +10,7 @@ public class ForceRegularOrSelfieCameraTypeAction implements CaptureAction {
     protected final CameraHolder holder;
     protected CameraType cameraTypeBeforeCapture = CameraType.FIRST_PERSON;
 
+    //TODO: replace with ForceCameraTypeAction, accept type from CaptureParameters
     public ForceRegularOrSelfieCameraTypeAction(CameraHolder holder) {
         this.holder = holder;
     }

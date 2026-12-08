@@ -14,7 +14,8 @@ import org.jetbrains.annotations.NotNull;
 public enum FlashMode implements StringRepresentable {
     OFF("off"),
     ON("on"),
-    AUTO("auto");
+    AUTO("auto"),
+    REMOTE("remote");
 
     public static final Codec<FlashMode> CODEC = StringRepresentable.fromEnum(FlashMode::values);
     public static final StreamCodec<ByteBuf, FlashMode> STREAM_CODEC = ByteBufCodecs.idMapper(

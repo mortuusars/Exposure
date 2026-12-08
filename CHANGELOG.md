@@ -1,7 +1,12 @@
 # Changelog
 
 ## UNRELEASED
-- Camera Stand movement works the same as Armor Stand 
+- Improved flash:
+  - Due to the new light source placement logic (cone-shaped), it now illuminates a bigger area 
+  - Zooming-in will make the light beam narrower, further increasing the distance flash can reach  
+- Added `/exposure flash` command
+- Camera Stand movement works the same as Armor Stand
+- Increased selfie-mode rotation angles (while holding Ctrl) from x40, y30 degrees to x45, y45 
 
 ### Fixes and Improvements
 - Improved default image capture method (background)

@@ -20,14 +20,14 @@ import org.jetbrains.annotations.NotNull;
 public class FrameCounterButton extends ImageButton {
     protected final CameraViewfinderInterface viewfinderInterface;
     protected int mainFontColor;
-    protected int highlightFontColor;
+    protected int edgeFontColor;
 
     public FrameCounterButton(int x, int y, int width, int height, WidgetSprites sprites,
-                              CameraViewfinderInterface viewfinderInterface, int mainFontColor, int highlightFontColor) {
+                              CameraViewfinderInterface viewfinderInterface, int mainFontColor, int edgeFontColor) {
         super(x, y, width, height, sprites, button -> {});
         this.viewfinderInterface = viewfinderInterface;
         this.mainFontColor = mainFontColor;
-        this.highlightFontColor = highlightFontColor;
+        this.edgeFontColor = edgeFontColor;
     }
 
     @Override
@@ -48,7 +48,7 @@ public class FrameCounterButton extends ImageButton {
         int textWidth = font.width(text);
         int xPos = 15 + (27 - textWidth) / 2;
 
-        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, highlightFontColor, false);
+        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, edgeFontColor, false);
         guiGraphics.drawString(font, text, getX() + xPos, getY() + 7, mainFontColor, false);
     }
 

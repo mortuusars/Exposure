@@ -44,12 +44,14 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
     protected static final int BUTTON_WIDTH = 15;
 
     protected int mainFontColor;
-    protected int highlightFontColor;
+    protected int edgeFontColor;
+    protected int edgeFocusedFontColor;
 
     public CameraViewfinderControlsScreen(CameraViewfinderInterface viewfinder) {
         super(viewfinder);
         mainFontColor = ColorScheme.getColor(CameraViewfinderInterface.MAIN_FONT_COLOR);
-        highlightFontColor = ColorScheme.getColor(CameraViewfinderInterface.HIGHLIGHT_FONT_COLOR);
+        edgeFontColor = ColorScheme.getColor(CameraViewfinderInterface.EDGE_FONT_COLOR);
+        edgeFocusedFontColor = ColorScheme.getColor(CameraViewfinderInterface.EDGE_FOCUSED_FONT_COLOR);
     }
 
     @Override
@@ -67,7 +69,7 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
         addRenderableWidget(shutterSpeedButton);
 
         FocalLengthButton focalLengthButton = new FocalLengthButton(
-              elementX, elementY, SIDE_BUTTONS_WIDTH, BUTTON_HEIGHT, FOCAL_LENGTH_SPRITES, mainFontColor, highlightFontColor);
+              elementX, elementY, SIDE_BUTTONS_WIDTH, BUTTON_HEIGHT, FOCAL_LENGTH_SPRITES, mainFontColor, edgeFontColor);
         focalLengthButton.setTooltip(Tooltip.create(Component.translatable("gui.exposure.camera_controls.focal_length.tooltip")));
         addRenderableOnly(focalLengthButton);
         elementX += focalLengthButton.getWidth();
@@ -105,7 +107,7 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
         }
 
         addRenderableOnly(new FrameCounterButton(elementX, elementY, SIDE_BUTTONS_WIDTH, BUTTON_HEIGHT, FRAME_COUNTER_SPRITES,
-              getInterface(), mainFontColor, highlightFontColor));
+              getInterface(), mainFontColor, edgeFontColor));
     }
 
     protected @NotNull Button createShutterSpeedButton() {
@@ -115,7 +117,7 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
         ShutterSpeed currentShutterSpeed = CameraSettings.SHUTTER_SPEED.getOrDefault(getInterface().getCamera());
 
         return new ShutterSpeedButton(leftPos + 94, topPos + 226, 69, 12, shutterSpeeds,
-              currentShutterSpeed, speed -> SHUTTER_SPEED_SPRITES, mainFontColor, highlightFontColor)
+              currentShutterSpeed, speed -> SHUTTER_SPEED_SPRITES, mainFontColor, edgeFontColor, edgeFocusedFontColor)
               .setDefaultTooltip(Tooltip.create(Component.translatable("gui.exposure.camera_controls.shutter_speed.tooltip")))
               .onCycle(speed -> CameraSettings.SHUTTER_SPEED.setAndSync(getInterface().getViewfinder(), speed));
     }

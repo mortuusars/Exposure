@@ -13,12 +13,12 @@ import org.jetbrains.annotations.NotNull;
 
 public class FocalLengthButton extends ImageButton {
     protected int mainFontColor;
-    protected int highlightFontColor;
+    protected int edgeFontColor;
 
-    public FocalLengthButton(int x, int y, int width, int height, WidgetSprites sprites, int mainFontColor, int highlightFontColor) {
+    public FocalLengthButton(int x, int y, int width, int height, WidgetSprites sprites, int mainFontColor, int edgeFontColor) {
         super(x, y, width, height, sprites, button -> {}, Component.empty());
         this.mainFontColor = mainFontColor;
-        this.highlightFontColor = highlightFontColor;
+        this.edgeFontColor = edgeFontColor;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class FocalLengthButton extends ImageButton {
         int textWidth = font.width(text);
         int xPos = 17 + (29 - textWidth) / 2;
 
-        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, highlightFontColor, false);
+        guiGraphics.drawString(font, text, getX() + xPos, getY() + 8, edgeFontColor, false);
         guiGraphics.drawString(font, text, getX() + xPos, getY() + 7, mainFontColor, false);
     }
 

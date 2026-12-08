@@ -30,8 +30,11 @@ public class FlashStandRenderer<T extends FlashStand> extends EquipmentStandRend
         BakedModel sensorModel = Platform.Client.getModel(entity.isPrimed()
               ? ExposureClient.Models.FLASH_ON_STAND_SENSOR_PRIMED
               : ExposureClient.Models.FLASH_ON_STAND_SENSOR);
+        int sensorLight = entity.isPrimed()
+              ? LightTexture.pack(Math.max(LightTexture.block(packedLight), 13), LightTexture.sky(packedLight))
+              : packedLight;
         blockRenderer.getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(RenderType.solid()),
-              null, sensorModel, 1.0f, 1.0f, 1.0f, entity.isPrimed() ? LightTexture.FULL_BRIGHT : packedLight, OverlayTexture.NO_OVERLAY);
+              null, sensorModel, 1.0f, 1.0f, 1.0f, sensorLight, OverlayTexture.NO_OVERLAY);
 
         poseStack.popPose();
     }

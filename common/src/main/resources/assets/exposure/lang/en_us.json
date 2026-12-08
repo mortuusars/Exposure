@@ -238,6 +238,7 @@
   "gui.exposure.composition_guide.rule_of_thirds": "Rule of Thirds",
   "gui.exposure.film_rolls": "Film Rolls",
   "gui.exposure.filters": "Filters",
+  "gui.exposure.flash_mode.remote": "Remote Only",
   "gui.exposure.flash_mode.auto": "Auto",
   "gui.exposure.flash_mode.off": "Off",
   "gui.exposure.flash_mode.on": "On",
