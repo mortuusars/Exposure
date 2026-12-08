@@ -68,10 +68,9 @@ public class CameraViewfinderInterface extends ViewfinderInterface {
 
     @Override
     protected ViewfinderZoom createZoom() {
-        FocalRange focalRange = CameraItem.mapOrElseGet(
-              getCamera(),
-              (item, stack) -> item.getFocalRange(Minecrft.registryAccess(), stack),
-              FocalRange::getDefault);
+        FocalRange focalRange = getCamera().getItem() instanceof CameraItem cameraItem
+              ? cameraItem.getFocalRange(Minecrft.registryAccess(), getCamera())
+              : FocalRange.getDefault();
 
         return new ViewfinderZoom(this, focalRange, CameraSettings.ZOOM.getOrDefault(getCamera())) {
             @Override

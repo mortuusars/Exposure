@@ -111,9 +111,9 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
     }
 
     protected @NotNull Button createShutterSpeedButton() {
-        List<ShutterSpeed> shutterSpeeds = CameraItem.mapOrElseGet(getInterface().getCamera(),
-              (item, stack) -> item.getAvailableShutterSpeeds(),
-              () -> List.of(ShutterSpeed.DEFAULT));
+        List<ShutterSpeed> shutterSpeeds = getInterface().getCamera().getItem() instanceof CameraItem cameraItem
+              ? cameraItem.getAvailableShutterSpeeds()
+              : List.of(ShutterSpeed.DEFAULT);
         ShutterSpeed currentShutterSpeed = CameraSettings.SHUTTER_SPEED.getOrDefault(getInterface().getCamera());
 
         return new ShutterSpeedButton(leftPos + 94, topPos + 226, 69, 12, shutterSpeeds,

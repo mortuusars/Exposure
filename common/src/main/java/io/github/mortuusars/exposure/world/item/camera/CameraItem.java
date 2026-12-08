@@ -79,13 +79,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class CameraItem extends Item {
@@ -1100,32 +1096,5 @@ public class CameraItem extends Item {
         }
 
         return -1;
-    }
-
-    // --
-
-    //TODO: Remove
-    public static void apply(ItemStack stack, BiConsumer<CameraItem, ItemStack> consumer) {
-        if (stack.getItem() instanceof CameraItem camera) {
-            consumer.accept(camera, stack);
-        }
-    }
-
-    public static void applyOrElse(ItemStack stack, BiConsumer<CameraItem, ItemStack> consumer, Runnable orElse) {
-        if (stack.getItem() instanceof CameraItem camera) {
-            consumer.accept(camera, stack);
-        }
-    }
-
-    public static <T> @Nullable T map(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function) {
-        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : null;
-    }
-
-    public static <T> T mapOrElse(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function, T orElse) {
-        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : orElse;
-    }
-
-    public static <T> T mapOrElseGet(ItemStack stack, BiFunction<CameraItem, ItemStack, T> function, Supplier<T> orElse) {
-        return stack.getItem() instanceof CameraItem camera ? function.apply(camera, stack) : orElse.get();
     }
 }
