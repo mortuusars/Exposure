@@ -171,7 +171,7 @@ public class CameraItem extends Item {
         };
     }
 
-    protected boolean handleFlash(ServerPlayer executingPlayer, ItemStack stack, int lightLevel, Entity cameraHolder) {
+    protected FlashResult handleFlash(ServerPlayer executingPlayer, ItemStack stack, int lightLevel, Entity cameraHolder) {
         // Light direction gets narrower and hits further when camera is zoomed in
         // Using an actual FOV, as CameraSettings#ZOOM is dependent on the lens, and is not reliable in this case
         double fov = getFov(executingPlayer.level(), stack);
@@ -179,7 +179,9 @@ public class CameraItem extends Item {
         // <=40 -> 1
         double beamFocus = Mth.clamp(Mth.map(fov, 40.0, 90.0, 1.0, 0.0), 0.0, 1.0);
 
-        boolean flashFired = shouldFlashFire(stack, lightLevel)
+        List<FlashSource> flashSources = new ArrayList<>();
+
+        boolean firedFromCamera = shouldFlashFire(stack, lightLevel)
               && getFlash().fire(
               executingPlayer.serverLevel(),
               cameraHolder.getEyePosition().add(0, getYPositionOffset(stack), 0),
@@ -190,15 +192,20 @@ public class CameraItem extends Item {
               20 + (16 * beamFocus)
         );
 
-        if (flashFired) {
+        if (firedFromCamera) {
+            flashSources.add(new FlashSource(
+                  cameraHolder.getEyePosition().add(0, getYPositionOffset(stack), 0),
+                  cameraHolder.getLookAngle(),
+                  cameraHolder.getId()));
             executingPlayer.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get());
         }
 
-        if (flashFired || CameraSettings.FLASH_MODE.getOrDefault(stack) == FlashMode.REMOTE) {
+        if (firedFromCamera || CameraSettings.FLASH_MODE.getOrDefault(stack) == FlashMode.REMOTE) {
             List<FlashStand> nearbyStands = executingPlayer.level().getEntitiesOfClass(
                   FlashStand.class, new AABB(cameraHolder.blockPosition()).inflate(64));
 
             for (FlashStand flashStand : nearbyStands) {
+                if (flashSources.size() > 8) break;
                 if (!flashStand.isPrimed()) continue;
 
                 float distance = cameraHolder.distanceTo(flashStand);
@@ -214,12 +221,12 @@ public class CameraItem extends Item {
 
                 if (flashStand.activate(executingPlayer)) {
                     executingPlayer.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get());
-                    flashFired = true;
+                    flashSources.add(new FlashSource(flashStand.getEyePosition(), flashStand.getLookAngle(), flashStand.getId()));
                 }
             }
         }
 
-        return flashFired;
+        return new FlashResult(firedFromCamera, flashSources);
     }
 
     public List<ShutterSpeed> getAvailableShutterSpeeds() {
@@ -394,7 +401,7 @@ public class CameraItem extends Item {
 
     public int calculateCooldownAfterShot(ItemStack stack, CaptureParameters captureParameters) {
         if (captureParameters.projection().isPresent()) return PROJECT_COOLDOWN;
-        if (captureParameters.getFlash()) return getFlash().getCooldown();
+        if (captureParameters.flash().wasUsed()) return getFlash().getCooldown();
         return BASE_COOLDOWN;
     }
 
@@ -757,7 +764,7 @@ public class CameraItem extends Item {
 
     protected void takePhoto(CameraHolder holder, ServerPlayer executingPlayer, ItemStack stack) {
         ServerLevel level = executingPlayer.serverLevel();
-        Entity entity = holder.asHolderEntity();
+        Entity holderEntity = holder.asHolderEntity();
 
         ShutterSpeed shutterSpeed = CameraSettings.SHUTTER_SPEED.getOrDefault(stack);
 
@@ -765,9 +772,11 @@ public class CameraItem extends Item {
 
         CameraId cameraId = getOrCreateId(stack);
         String exposureId = ExposureIdentifier.createId(executingPlayer);
-        int lightLevel = LevelUtil.getLightLevelAt(level, entity.blockPosition());
+        int lightLevel = LevelUtil.getLightLevelAt(level, holderEntity.blockPosition());
 
-        boolean flashFired = hasFlash(stack) && handleFlash(executingPlayer, stack, lightLevel, entity);
+        FlashResult flashResult = hasFlash(stack)
+              ? handleFlash(executingPlayer, stack, lightLevel, holderEntity)
+              : FlashResult.NOT_USED;
 
         CaptureParameters captureParameters = new CaptureParameters.Builder(exposureId)
               .setCameraID(cameraId)
@@ -778,15 +787,15 @@ public class CameraItem extends Item {
               .setProjection(getProjection(stack))
               .setChromaticChannel(getChromaticChannel(stack))
               .setFilmProperties(getFilmProperties(stack))
+              .setFlashResult(flashResult)
               .extraData(CaptureParameters.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrDefault(stack))
-              .extraData(CaptureParameters.FLASH, flashFired)
               .extraData(CaptureParameters.LIGHT_LEVEL, lightLevel)
               .build();
 
         if (shutterSpeed.shouldCauseTickingSound() || captureParameters.projection().isPresent()) {
             int duration = Math.max(shutterSpeed.getDurationTicks(), captureParameters.projection()
                   .map(l -> Config.Server.PROJECT_TIMEOUT_TICKS.get()).orElse(0));
-            Sound.playShutterTicking(entity, cameraId, duration);
+            Sound.playShutterTicking(holderEntity, cameraId, duration);
         }
 
         CameraInstances.createOrUpdate(cameraId, instance -> {
@@ -847,7 +856,7 @@ public class CameraItem extends Item {
     public Frame createFrame(CameraHolder holder, ServerLevel level, ItemStack stack, CaptureParameters captureParameters,
                              List<BlockPos> positionsInFrame, List<LivingEntity> entitiesInFrame) {
         return Frame.create()
-              .setIdentifier(ExposureIdentifier.id(captureParameters.exposureId()))
+              .setIdentifier(ExposureIdentifier.id(captureParameters.id()))
               .setType(captureParameters.filmProperties().type())
               .setPhotographer(new Photographer(holder))
               .setEntitiesInFrame(entitiesInFrame.stream()
@@ -871,7 +880,7 @@ public class CameraItem extends Item {
             return;
         }
 
-        if (params.getFlash()) {
+        if (params.flash().wasUsed()) {
             data.put(Frame.FLASH, true);
         }
         if (isInSelfieMode(camera)) {

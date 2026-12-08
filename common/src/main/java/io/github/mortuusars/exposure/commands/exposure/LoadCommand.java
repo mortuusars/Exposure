@@ -57,7 +57,7 @@ public class LoadCommand {
             return 0;
         }
 
-        String exposureId = captureParameters.exposureId();
+        String exposureId = captureParameters.id();
         Frame frame = Frame.EMPTY.toMutable().setIdentifier(ExposureIdentifier.id(exposureId)).toImmutable();
 
         Supplier<Component> msg = () -> {

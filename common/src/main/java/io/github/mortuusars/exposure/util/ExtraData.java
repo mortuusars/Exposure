@@ -74,6 +74,10 @@ public class ExtraData extends CompoundTag {
         remove(type.key());
     }
 
+    public <T> boolean contains(Type<T> type) {
+        return contains(type.key());
+    }
+
     // --
 
     @Override

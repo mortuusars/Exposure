@@ -3,6 +3,8 @@ package io.github.mortuusars.exposure.client.capture.template;
 import com.mojang.logging.LogUtils;
 import io.github.mortuusars.exposure.client.capture.Capture;
 import io.github.mortuusars.exposure.client.capture.action.CaptureAction;
+import io.github.mortuusars.exposure.client.capture.action.FlashDelayAction;
+import io.github.mortuusars.exposure.client.capture.action.FlashEffectsAction;
 import io.github.mortuusars.exposure.client.capture.palettizer.Palettizer;
 import io.github.mortuusars.exposure.client.capture.saving.ExposureUploader;
 import io.github.mortuusars.mortaar.client.Minecrft;
@@ -21,7 +23,7 @@ public class ExposeCaptureTemplate implements CaptureTemplate {
 
     @Override
     public Task<?> createTask(CaptureParameters params) {
-        if (params.exposureId().isEmpty()) {
+        if (params.id().isEmpty()) {
             LOGGER.error("Failed to create capture task: exposure id cannot be empty. '{}'", params);
             return new EmptyTask<>();
         }
@@ -37,19 +39,20 @@ public class ExposeCaptureTemplate implements CaptureTemplate {
         Holder<ColorPalette> palette = getColorPalette(params);
 
         return Capture.of(Capture.screenshot(),
-                        CaptureAction.setCameraEntity(entity),
-                        CaptureAction.optional(params.fov(), CaptureAction::setFov),
-                        CaptureAction.setFilter(params.filter()),
-                        CaptureAction.hideGui(),
-                        CaptureAction.forceRegularOrSelfieCamera(holder),
-                        CaptureAction.disablePostEffect(),
-                        CaptureAction.modifyGamma(params.getShutterSpeed()),
-                        CaptureAction.optional(params.getFlash(), () -> CaptureAction.flash(entity)))
-                .handleErrorAndGetResult(err -> LOGGER.error(err.technical().getString()))
-                .thenAsync(applyEffectsToImage(params))
-                .thenAsync(Palettizer.fromDitherMode(params.filmProperties().ditherMode()).palettizeAndClose(palette.value()))
-                .thenAsync(convertToExposureData(palette, createExposureTag(params, false)))
-                .acceptAsync(image -> ExposureUploader.upload(params.exposureId(), image))
-                .onError(err -> LOGGER.error(err.technical().getString()));
+                    CaptureAction.setCameraEntity(entity),
+                    CaptureAction.optional(params.fov(), CaptureAction::setFov),
+                    CaptureAction.setFilter(params.filter()),
+                    CaptureAction.hideGui(),
+                    CaptureAction.forceRegularOrSelfieCamera(holder),
+                    CaptureAction.disablePostEffect(),
+                    CaptureAction.modifyGamma(params.getShutterSpeed()),
+                    CaptureAction.optional(params.flash().wasUsed(), FlashDelayAction::new),
+                    CaptureAction.optional(!params.flash().sources().isEmpty(), new FlashEffectsAction(params.flash().sources())))
+              .handleErrorAndGetResult(err -> LOGGER.error(err.technical().getString()))
+              .thenAsync(applyEffectsToImage(params))
+              .thenAsync(Palettizer.fromDitherMode(params.filmProperties().ditherMode()).palettizeAndClose(palette.value()))
+              .thenAsync(convertToExposureData(palette, createExposureTag(params, false)))
+              .acceptAsync(image -> ExposureUploader.upload(params.id(), image))
+              .onError(err -> LOGGER.error(err.technical().getString()));
     }
 }

@@ -21,7 +21,7 @@ public class PathCaptureTemplate implements CaptureTemplate {
 
     @Override
     public Task<?> createTask(CaptureParameters params) {
-        if (params.exposureId().isEmpty()) {
+        if (params.id().isEmpty()) {
             LOGGER.error("Failed to create capture task: exposure id cannot be empty. '{}'", params);
             return new EmptyTask<>();
         }
@@ -47,7 +47,7 @@ public class PathCaptureTemplate implements CaptureTemplate {
                 .thenAsync(applyEffectsToImage(params.mutable().setCropFactor(1f).build())) // Remove crop factor for loaded images
                 .thenAsync(Palettizer.fromDitherMode(projection.mode()).palettizeAndClose(palette.value()))
                 .thenAsync(convertToExposureData(palette, createExposureTag(params, true)))
-                .acceptAsync(image -> ExposureUploader.upload(params.exposureId(), image))
+                .acceptAsync(image -> ExposureUploader.upload(params.id(), image))
                 .onError(printCasualErrorInChat());
     }
 }

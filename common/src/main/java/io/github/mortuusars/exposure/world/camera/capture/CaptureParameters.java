@@ -6,6 +6,7 @@ import io.github.mortuusars.exposure.util.Codecs;
 import io.github.mortuusars.exposure.util.ExtraData;
 import io.github.mortuusars.exposure.world.camera.CameraId;
 import io.github.mortuusars.exposure.world.camera.ColorChannel;
+import io.github.mortuusars.exposure.world.camera.FlashResult;
 import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
 import io.github.mortuusars.exposure.world.camera.film.properties.FilmProperties;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
@@ -19,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public record CaptureParameters(String exposureId,
+public record CaptureParameters(String id,
                                 Optional<CameraId> cameraId,
                                 Optional<Integer> cameraHolderId,
                                 Optional<Double> fov,
@@ -28,19 +29,22 @@ public record CaptureParameters(String exposureId,
                                 Optional<Projection> projection,
                                 Optional<ColorChannel> singleChannel,
                                 FilmProperties filmProperties,
+                                FlashResult flash,
                                 ExtraData extraData) {
 
     public static final ExtraData.Type<ShutterSpeed> SHUTTER_SPEED =
             ExtraData.Type.stringRepresentable("shutter_speed", ShutterSpeed::new);
-    public static final ExtraData.Type<Boolean> FLASH =
-            new ExtraData.Type<>("flash", ExtraData::getBoolean, ExtraData::putBoolean);
+//    public static final ExtraData.Type<Boolean> FLASH =
+//            new ExtraData.Type<>("flash", ExtraData::getBoolean, ExtraData::putBoolean);
+//    public static final ExtraData.Type<List<Integer>> FLASH_SOURCES =
+//          ExtraData.Type.list("flash_sources", Tag.TAG_INT, tag -> tag instanceof IntTag intTag ? intTag.getAsInt() : -1, IntTag::valueOf);
     public static final ExtraData.Type<Integer> LIGHT_LEVEL =
             new ExtraData.Type<>("light_level", ExtraData::getInt, ExtraData::putInt);
 
     // --
 
     public static final Codec<CaptureParameters> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.fieldOf("id").forGetter(CaptureParameters::exposureId),
+            Codec.STRING.fieldOf("id").forGetter(CaptureParameters::id),
             CameraId.CODEC.optionalFieldOf("camera_id").forGetter(CaptureParameters::cameraId),
             Codec.INT.optionalFieldOf("camera_holder_id").forGetter(CaptureParameters::cameraHolderId),
             Codecs.POSITIVE_DOUBLE.optionalFieldOf("fov").forGetter(CaptureParameters::fov),
@@ -49,6 +53,7 @@ public record CaptureParameters(String exposureId,
             Projection.CODEC.optionalFieldOf("projection").forGetter(CaptureParameters::projection),
             ColorChannel.CODEC.optionalFieldOf("single_channel").forGetter(CaptureParameters::singleChannel),
             FilmProperties.CODEC.optionalFieldOf("film", FilmProperties.EMPTY).forGetter(CaptureParameters::filmProperties),
+            FlashResult.CODEC.optionalFieldOf("flash", FlashResult.NOT_USED).forGetter(CaptureParameters::flash),
             ExtraData.CODEC.optionalFieldOf("extra_data", ExtraData.EMPTY).forGetter(CaptureParameters::extraData)
     ).apply(instance, CaptureParameters::new));
 
@@ -64,11 +69,12 @@ public record CaptureParameters(String exposureId,
                     ByteBufCodecs.optional(Projection.STREAM_CODEC).decode(buffer),
                     ByteBufCodecs.optional(ColorChannel.STREAM_CODEC).decode(buffer),
                     FilmProperties.STREAM_CODEC.decode(buffer),
+                    FlashResult.STREAM_CODEC.decode(buffer),
                     ExtraData.STREAM_CODEC.decode(buffer));
         }
 
         public void encode(RegistryFriendlyByteBuf buffer, CaptureParameters data) {
-            ByteBufCodecs.STRING_UTF8.encode(buffer, data.exposureId());
+            ByteBufCodecs.STRING_UTF8.encode(buffer, data.id());
             ByteBufCodecs.optional(CameraId.STREAM_CODEC).encode(buffer, data.cameraId());
             ByteBufCodecs.optional(ByteBufCodecs.VAR_INT).encode(buffer, data.cameraHolderId());
             ByteBufCodecs.optional(ByteBufCodecs.DOUBLE).encode(buffer, data.fov());
@@ -77,6 +83,7 @@ public record CaptureParameters(String exposureId,
             ByteBufCodecs.optional(Projection.STREAM_CODEC).encode(buffer, data.projection());
             ByteBufCodecs.optional(ColorChannel.STREAM_CODEC).encode(buffer, data.singleChannel());
             FilmProperties.STREAM_CODEC.encode(buffer, data.filmProperties());
+            FlashResult.STREAM_CODEC.encode(buffer, data.flash());
             ExtraData.STREAM_CODEC.encode(buffer, data.extraData());
         }
     };
@@ -85,9 +92,9 @@ public record CaptureParameters(String exposureId,
         return extraData.get(SHUTTER_SPEED).orElse(ShutterSpeed.DEFAULT);
     }
 
-    public boolean getFlash() {
-        return extraData.get(FLASH).orElse(false);
-    }
+//    public boolean getFlash() {
+//        return extraData.get(FLASH).orElse(false);
+//    }
 
     public Optional<Integer> getLightLevel() {
         return extraData.get(LIGHT_LEVEL);
@@ -107,6 +114,7 @@ public record CaptureParameters(String exposureId,
         private @Nullable Projection projection;
         private @Nullable ColorChannel chromaticChannel;
         private FilmProperties filmProperties = FilmProperties.EMPTY;
+        private FlashResult flashResult = FlashResult.NOT_USED;
         private final ExtraData extraData = new ExtraData();
 
         public Builder(String exposureId) {
@@ -114,7 +122,7 @@ public record CaptureParameters(String exposureId,
         }
 
         public Builder(CaptureParameters params) {
-            this.exposureId = params.exposureId();
+            this.exposureId = params.id();
             this.cameraId = params.cameraId().orElse(null);
             this.cameraHolderEntityID = params.cameraHolderId().orElse(null);
             this.fov = params.fov.orElse(null);
@@ -123,6 +131,7 @@ public record CaptureParameters(String exposureId,
             this.projection = params.projection().orElse(null);
             this.chromaticChannel = params.singleChannel().orElse(null);
             this.filmProperties = params.filmProperties();
+            this.flashResult = params.flash();
             extraData.merge(params.extraData());
         }
 
@@ -177,6 +186,11 @@ public record CaptureParameters(String exposureId,
             return this;
         }
 
+        public Builder setFlashResult(FlashResult result) {
+            this.flashResult = result;
+            return this;
+        }
+
         public Builder extraData(Consumer<ExtraData> extraDataUpdater) {
             extraDataUpdater.accept(extraData);
             return this;
@@ -197,6 +211,7 @@ public record CaptureParameters(String exposureId,
                     Optional.ofNullable(this.projection),
                     Optional.ofNullable(this.chromaticChannel),
                     this.filmProperties,
+                    this.flashResult,
                     this.extraData);
         }
     }

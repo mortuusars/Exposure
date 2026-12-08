@@ -3,19 +3,23 @@
 ## UNRELEASED
 - Improved flash:
   - Due to the new light source placement logic (cone-shaped), it now illuminates a bigger area 
-  - Zooming-in will make the light beam narrower, further increasing the distance flash can reach  
-- Added `/exposure flash` command
+  - Zooming-in will make the light beam narrower, further increasing the distance flash can reach
+  - 
 - Camera Stand movement works the same as Armor Stand
 - Increased selfie-mode rotation angles (while holding Ctrl) from x40, y30 degrees to x45, y45 
 
-### Fixes and Improvements
+### Changes and Fixes
+- Made flash sound louder and added a high-pitched "recharge" bit to it
+- Increased flash cooldown from 10 to 20 ticks (1 second) 
 - Improved default image capture method (background)
   - It's now compatible with many mods that were requiring direct capture before:
     - **Iris + Distant Horizons**, **Veil**, **Render Scale**, **ProtoManly's Weather** - these are the ones that were tested, others should work as well
   - Some shaderpacks will still have issues with it - direct capture remains the best option for them
 
 ### Technical Changes
-Config:
+- Added `/exposure flash` command
+
+- Config:
 - Renamed config options:
   - `force_direct_capture` to `direct_capture`
   - `hide_hud_while_in_viewfinder` `hide_gui_in_viewfinder`

@@ -27,18 +27,18 @@ public class Capture<T> extends Task<Result<T>> {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     protected final Task<Result<T>> capturingTask;
-    protected final CaptureAction component;
+    protected final CaptureAction action;
     protected final CaptureTimer timer;
     protected final CompletableFuture<Result<T>> completableFuture;
 
-    public Capture(Task<Result<T>> capturingTask, CaptureAction component) {
+    public Capture(Task<Result<T>> capturingTask, CaptureAction action) {
         this.capturingTask = capturingTask;
-        this.component = component;
-        this.timer = new CaptureTimer(component.requiredDelayTicks())
-                .whenStarted(this.component::initialize)
-                .onGameTick(this.component::delayTick)
+        this.action = action;
+        this.timer = new CaptureTimer(action.requiredDelayTicks())
+                .whenStarted(this.action::initialize)
+                .onGameTick(this.action::delayTick)
                 .whenEnded(() -> {
-                    this.component.beforeCapture();
+                    this.action.beforeCapture();
                     capture();
                 });
         this.completableFuture = new CompletableFuture<>();
@@ -67,11 +67,11 @@ public class Capture<T> extends Task<Result<T>> {
                 })
                 .thenApply(result -> {
                     if (result.isSuccessful()) {
-                        component.onSuccess();
+                        action.onSuccess();
                     } else {
-                        component.onFailure(result.getError());
+                        action.onFailure(result.getError());
                     }
-                    component.afterCapture();
+                    action.afterCapture();
                     return result;
                 })
                 .thenAccept(result -> {

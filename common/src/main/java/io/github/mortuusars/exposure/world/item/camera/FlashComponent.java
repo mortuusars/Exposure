@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public class FlashComponent {
     protected Supplier<SoundEvent> sound = Exposure.SoundEvents.FLASH;
-    protected int cooldown = 12;
+    protected int cooldown = 20;
 
     public SoundEvent getSound() {
         return sound.get();
