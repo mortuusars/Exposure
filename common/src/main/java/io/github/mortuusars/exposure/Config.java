@@ -22,8 +22,6 @@ public class Config {
         public static final ModConfigSpec.BooleanValue CAMERA_VIEWFINDER_ATTACK;
         public static final ModConfigSpec.BooleanValue WAIST_LEVEL_VIEWFINDER;
         public static final ModConfigSpec.DoubleValue SELFIE_CAMERA_DISTANCE;
-        public static final ModConfigSpec.BooleanValue CAMERA_GUI_RIGHT_CLICK_OPEN_ATTACHMENTS;
-        public static final ModConfigSpec.BooleanValue CAMERA_GUI_RIGHT_CLICK_HOTSWAP;
         public static final ModConfigSpec.BooleanValue TIMER_ATTRACTS_MOB_ATTENTION;
         public static final ModConfigSpec.IntValue TIMER_ATTENTION_RADIUS;
 
@@ -85,14 +83,6 @@ public class Config {
                 WAIST_LEVEL_VIEWFINDER = builder
                         .comment("Shifts viewfinder view down to match waist-level camera position. Default: false.")
                         .define("waist_level_viewfinder", false);
-                CAMERA_GUI_RIGHT_CLICK_OPEN_ATTACHMENTS = builder
-                        .comment("Right-clicking a Camera in GUI will open Camera Attachments screen. Only in player inventory.",
-                                "Default: true")
-                        .define("right_click_attachments_screen", true);
-                CAMERA_GUI_RIGHT_CLICK_HOTSWAP = builder
-                        .comment("Right-clicking Camera in GUI with attachment item will insert/swap it.",
-                                "Default: true")
-                        .define("right_click_hotswap", true);
                 TIMER_ATTRACTS_MOB_ATTENTION = builder
                         .comment("Self-timer will attract attention of nearby entities, making them look at the Camera. Default: true")
                         .define("timer_attracts_mob_attention", true);
@@ -269,7 +259,6 @@ public class Config {
         public static final ModConfigSpec.BooleanValue RECIPE_TOOLTIPS_WITHOUT_JEI;
         public static final ModConfigSpec.BooleanValue CAMERA_SHOW_TOOLTIP_DETAILS;
         public static final ModConfigSpec.BooleanValue CAMERA_SHOW_FILM_FRAMES_IN_TOOLTIP;
-        public static final ModConfigSpec.BooleanValue CAMERA_SHOW_FILM_BAR_ON_ITEM;
         public static final ModConfigSpec.BooleanValue PHOTOGRAPH_SHOW_PHOTOGRAPHER_IN_TOOLTIP;
         public static final ModConfigSpec.BooleanValue PHOTOGRAPH_IN_HAND_HIDE_CROSSHAIR;
         public static final ModConfigSpec.BooleanValue CAMERA_STAND_TOOLTIP;
@@ -331,13 +320,8 @@ public class Config {
 
                 CAMERA_SHOW_FILM_FRAMES_IN_TOOLTIP = builder
                         .comment("Film Roll Frames will be shown in the camera tooltip.",
-                                "Default: true")
-                        .define("camera_film_frames_tooltip", true);
-
-                CAMERA_SHOW_FILM_BAR_ON_ITEM = builder
-                        .comment("Film Roll fullness bar will be shown on the Camera item.",
                                 "Default: false")
-                        .define("camera_shows_film_bar", false);
+                        .define("camera_film_frames_tooltip", false);
 
                 PHOTOGRAPH_SHOW_PHOTOGRAPHER_IN_TOOLTIP = builder
                         .comment("Photographer name will be shown in Photograph's tooltip.")

@@ -1,7 +1,14 @@
 # Changelog
 
 ## UNRELEASED
-- Camera Configuration screen no longer can be opened by r-clicking the item
+- **Camera** tooltip now shows the installed attachments, similar to a **Bundle**
+- Improved **Camera** right-click behavior in inventory 
+  - A **'+'** symbol will be shown on the item when carrying a valid attachment item
+  - Right-clicking without the item will extract the attachment
+    - First item in order will be picked
+  - Removed ability to open the **Camera Configuration** screen by r-clicking the item
+- Film frames are no longer shown in the **Camera** tooltip by default
+  - This change will not apply in existing instances: config would need to be updated manually or regenerated   
 
 - Improved flash:
   - Due to the new light source placement logic (cone-shaped), it now illuminates a bigger area 
@@ -18,16 +25,24 @@
   - Some shaderpacks will still have issues with it - direct capture remains the best option for them
 
 ### Technical Changes
+- Bundled **Mortaar** library with the mod
+  - Mortaar is a library mod that will be used to aid in mod development and reduce code duplication
+  - As a player, you will not see any difference, apart from an additional mod entry in the mod menu
+
 - Added `/exposure flash` command
 
-- Config:
+Config:
+- Changed default value of `camera_film_frames_tooltip` config option from _true_ to _false_
 - Renamed config options:
   - `force_direct_capture` to `direct_capture`
   - `hide_hud_while_in_viewfinder` `hide_gui_in_viewfinder`
-- Removed `background_capture_use_panoramic_mode` config option
-- Removed `force_direct_capture_default_mods` config option
 - Removed config options for UI colors 
   - Colors are now defined in `assets/exposure/color_scheme.json` file and can be overriden with a resourcepack
+- Removed `background_capture_use_panoramic_mode` config option
+- Removed `force_direct_capture_default_mods` config option
+- Removed `right_click_attachments_screen` config option
+- Removed `right_click_hotswap` config option
+- Removed `camera_shows_film_bar` config option
 
 ## 1.9.21 - 2026-11-09
 - Viewfinder opening/closing sounds will now properly play from camera position (if on the stand, for example), rather than from the player in some cases 

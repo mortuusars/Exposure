@@ -10,6 +10,7 @@ import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraControlledViewfinderInHand;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
+import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.mortaar.util.color.Color;
 import io.github.mortuusars.exposure.world.camera.*;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureType;
@@ -35,6 +36,7 @@ import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
 import io.github.mortuusars.exposure.util.*;
 import io.github.mortuusars.exposure.world.sound.Sound;
 import io.github.mortuusars.mortaar.Platform;
+import io.github.mortuusars.mortaar.world.item.ApplicationTargetItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -65,6 +67,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -83,7 +86,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class CameraItem extends Item {
+public class CameraItem extends Item implements ApplicationTargetItem {
     public static final int BASE_COOLDOWN = 2;
     public static final int PROJECT_COOLDOWN = 20;
 
@@ -402,17 +405,19 @@ public class CameraItem extends Item {
 
     // --
 
-    public boolean isBarVisible(@NotNull ItemStack stack) {
-        return Config.Client.CAMERA_SHOW_FILM_BAR_ON_ITEM.get()
-              && Attachment.FILM.map(stack, FilmRollItem::isBarVisible).orElse(false);
+    @Override
+    public boolean canApplyCarried(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
+        for (Attachment<?> attachment : getAttachments()) {
+            if (attachment.matches(carried) && (attachment.isEmpty(slot.getItem()) || carried.getCount() == 1)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    public int getBarWidth(@NotNull ItemStack stack) {
-        return Attachment.FILM.map(stack, FilmRollItem::getBarWidth).orElse(0);
-    }
-
-    public int getBarColor(@NotNull ItemStack stack) {
-        return Attachment.FILM.map(stack, FilmRollItem::getBarColor).orElse(0);
+    @Override
+    public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack stack) {
+        return Optional.of(new CameraTooltip(stack));
     }
 
     @Override
@@ -426,26 +431,17 @@ public class CameraItem extends Item {
         }
 
         if (Config.Client.CAMERA_SHOW_TOOLTIP_DETAILS.get()) {
-            if (stack.getEntityRepresentation() instanceof CameraStand) {
-                if (Screen.hasShiftDown()) {
-                    components.add(Component.translatable("item.exposure.camera.tooltip.details_attachments_screen_on_stand"));
-                    components.add(Component.translatable("item.exposure.camera.tooltip.details_hotswap_on_stand"));
-                } else
-                    components.add(Component.translatable("tooltip.exposure.hold_for_details"));
+            if (!Screen.hasShiftDown()) {
+                components.add(Component.translatable("tooltip.exposure.hold_for_details"));
                 return;
             }
 
-            boolean rClickAttachments = Config.Server.CAMERA_GUI_RIGHT_CLICK_OPEN_ATTACHMENTS.get();
-            boolean rClickHotswap = Config.Server.CAMERA_GUI_RIGHT_CLICK_HOTSWAP.get();
-
-            if (rClickAttachments || rClickHotswap) {
-                if (Screen.hasShiftDown()) {
-                    if (rClickAttachments)
-                        components.add(Component.translatable("item.exposure.camera.tooltip.details_attachments_screen"));
-                    if (rClickHotswap)
-                        components.add(Component.translatable("item.exposure.camera.tooltip.details_hotswap"));
-                } else
-                    components.add(Component.translatable("tooltip.exposure.hold_for_details"));
+            if (stack.getEntityRepresentation() instanceof CameraStand) {
+                components.add(Component.translatable("item.exposure.camera.tooltip.details_attachments_screen_on_stand"));
+                components.add(Component.translatable("item.exposure.camera.tooltip.details_hotswap_on_stand"));
+            } else {
+                components.add(Component.translatable("item.exposure.camera.tooltip.details_attachments_screen"));
+                components.add(Component.translatable("item.exposure.camera.tooltip.details_hotswap"));
             }
         }
     }
@@ -461,13 +457,7 @@ public class CameraItem extends Item {
             return true;
         }
 
-        if (Config.Server.CAMERA_GUI_RIGHT_CLICK_HOTSWAP.get()) {
-            if (hotswap(player, stack, otherStack, access) != InteractionResult.PASS) {
-                return true;
-            }
-        }
-
-        return false;
+        return hotswap(player, stack, otherStack, access) != InteractionResult.PASS;
     }
 
     public InteractionResult handleStandSneakInteraction(CameraStand stand, Player player, InteractionHand hand, ItemStack cameraStack) {
@@ -484,7 +474,7 @@ public class CameraItem extends Item {
 
             // Remove
             if (otherStack.isEmpty()) {
-                if (storedStack.isEmpty()) return InteractionResult.FAIL;
+                if (storedStack.isEmpty()) continue;
 
                 access.set(storedStack.getCopy());
                 attachment.set(stack, ItemStack.EMPTY);

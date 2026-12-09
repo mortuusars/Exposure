@@ -3,6 +3,7 @@ package io.github.mortuusars.exposure;
 import io.github.mortuusars.exposure.client.animation.CameraModelPoses;
 import io.github.mortuusars.exposure.client.animation.CameraPoses;
 import io.github.mortuusars.exposure.client.capture.template.*;
+import io.github.mortuusars.exposure.client.gui.tooltip.CameraClientTooltip;
 import io.github.mortuusars.exposure.client.gui.tooltip.PhotographClientTooltip;
 import io.github.mortuusars.exposure.client.viewfinder.ViewfinderDefinitions;
 import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
@@ -16,6 +17,7 @@ import io.github.mortuusars.exposure.client.render.photograph.PhotographStyle;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographRenderer;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographStyles;
 import io.github.mortuusars.exposure.util.bugger.ExposureBuggerPage;
+import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
 import io.github.mortuusars.mortaar.bugger.screen.BuggerScreen;
 import io.github.mortuusars.mortaar.client.Minecrft;
@@ -43,6 +45,7 @@ public class ExposureClient {
 
     public static void init() {
         Tooltips.register(PhotographTooltip.class, PhotographClientTooltip::new);
+        Tooltips.register(CameraTooltip.class, CameraClientTooltip::new);
 
         CameraModelPoses.register(Exposure.Items.CAMERA.get(), new CameraPoses());
 

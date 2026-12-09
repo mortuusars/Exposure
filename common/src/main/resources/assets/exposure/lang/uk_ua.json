@@ -285,7 +285,7 @@
   "item.exposure.camera.sneak_to_open_tooltip": "Використайте крадучись, щоб відкрити меню налаштувань",
   "item.exposure.camera.tooltip.details_attachments_screen": "§8[§7Використайте крадучись§8] або §8[§7Права кнопка миші§8] щоб налаштувати",
   "item.exposure.camera.tooltip.details_attachments_screen_on_stand": "§8[§7Використайте крадучись§8] щоб налаштувати",
-  "item.exposure.camera.tooltip.details_hotswap": "§8Натисніть [§7Правою кнопкою миші§8] з предметом щоб встановити/замінити компонент",
+  "item.exposure.camera.tooltip.details_hotswap": "§8Натисніть [§7Правою кнопкою миші§8] щоб встановити, замінити або зняти компонент",
   "item.exposure.camera.tooltip.details_hotswap_on_stand": "§8[§7Використайте крадучись§8] з предметом, щоб встановити/замінити компонент",
   "item.exposure.camera.tooltip.details_remove_tooltip": "§8Натисніть [§7Правою кнопкою миші§8] з §7Ножицями§8 щоб видалити це повідомлення",
   "item.exposure.camera.tooltip.film_roll_frames": "§7Плівка: §f%s/%s",

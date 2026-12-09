@@ -37,7 +37,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
         super(menuType, containerId);
         this.player = playerInventory.player;
         this.cameraAccess = cameraAccess;
-        this.attachments = cameraAccess.map((i, s) -> i.getAttachments());
+        this.attachments = cameraAccess.map((item, stack) -> item.getAttachments());
 
         SimpleContainer container = createAttachmentsContainer();
 
@@ -102,14 +102,14 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
     }
 
     protected void addPlayerSlots(Inventory playerInventory) {
-        //Player Inventory
+        // Player Inventory
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(playerInventory, (column + row * 9) + 9, column * 18 + 8, 103 + row * 18));
             }
         }
 
-        //Hotbar
+        // Hotbar
         for (int slot = 0; slot < 9; slot++) {
             addSlot(new Slot(playerInventory, slot, slot * 18 + 8, 161));
         }
