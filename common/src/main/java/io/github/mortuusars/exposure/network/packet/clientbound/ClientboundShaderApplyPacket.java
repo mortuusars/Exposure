@@ -42,8 +42,8 @@ public record ClientboundShaderApplyPacket(Optional<ResourceLocation> shaderLoca
     public static class Client {
         public static void applyShader(Optional<ResourceLocation> shaderLocation) {
             shaderLocation.ifPresentOrElse(
-                  shader -> Minecrft.get().gameRenderer.loadEffect(shader),
-                  () -> Minecrft.get().gameRenderer.shutdownEffect());
+                  shader -> Minecrft.gameRenderer().loadEffect(shader),
+                  () -> Minecrft.gameRenderer().shutdownEffect());
         }
     }
 }

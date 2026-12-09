@@ -19,6 +19,7 @@ import io.github.mortuusars.exposure.client.render.photograph.PhotographStyles;
 import io.github.mortuusars.exposure.util.bugger.ExposureBuggerPage;
 import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
+import io.github.mortuusars.mortaar.Platform;
 import io.github.mortuusars.mortaar.bugger.screen.BuggerScreen;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.integration.ModCompatibilityClient;
@@ -37,13 +38,12 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public class ExposureClient {
     private static final Cycles CYCLES = new Cycles();
 
     public static void init() {
+        Models.init();
+
         Tooltips.register(PhotographTooltip.class, PhotographClientTooltip::new);
         Tooltips.register(CameraTooltip.class, CameraClientTooltip::new);
 
@@ -140,8 +140,6 @@ public class ExposureClient {
     }
 
     public static class Models {
-        public static final Set<ModelResourceLocation> MODELS = new HashSet<>();
-
         public static final ModelResourceLocation CAMERA_GUI = register("item/camera_gui");
         public static final ModelResourceLocation CAMERA_ACTIVE = register("item/camera_active");
         public static final ModelResourceLocation CAMERA_SELFIE = register("item/camera_selfie");
@@ -165,10 +163,10 @@ public class ExposureClient {
         public static final ModelResourceLocation FLASH_ON_STAND_SENSOR_PRIMED = register("block/flash_on_stand_sensor_primed");
         public static final ModelResourceLocation SPYGLASS_ON_STAND = register("block/spyglass_on_stand");
 
-        public static ModelResourceLocation register(String path) {
-            ModelResourceLocation location = new ModelResourceLocation(Exposure.resource(path), "standalone");
-            MODELS.add(location);
-            return location;
+        public static void init() {}
+
+        private static ModelResourceLocation register(String path) {
+            return Platform.Client.registerCustomModel(Exposure.resource(path));
         }
     }
 

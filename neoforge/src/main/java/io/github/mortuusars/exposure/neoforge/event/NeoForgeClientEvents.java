@@ -58,11 +58,6 @@ public class NeoForgeClientEvents {
         }
 
         @SubscribeEvent
-        public static void registerModels(ModelEvent.RegisterAdditional event) {
-            ExposureClient.Models.MODELS.forEach(event::register);
-        }
-
-        @SubscribeEvent
         public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
             Keyboard.registerKeymappings(key -> {
                 event.register(key);
