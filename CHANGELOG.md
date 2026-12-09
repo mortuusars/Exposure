@@ -1,10 +1,11 @@
 # Changelog
 
 ## UNRELEASED
+- Camera Configuration screen no longer can be opened by r-clicking the item
+
 - Improved flash:
   - Due to the new light source placement logic (cone-shaped), it now illuminates a bigger area 
   - Zooming-in will make the light beam narrower, further increasing the distance flash can reach
-  - 
 - Camera Stand movement works the same as Armor Stand
 - Increased selfie-mode rotation angles (while holding Ctrl) from x40, y30 degrees to x45, y45 
 

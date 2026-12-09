@@ -28,7 +28,6 @@ import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
 import io.github.mortuusars.exposure.world.inventory.CameraInHandAttachmentsMenu;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCaptureStartPacket;
-import io.github.mortuusars.exposure.network.packet.serverbound.ServerboundOpenCameraAttachmentsInCreativePacket;
 import io.github.mortuusars.exposure.server.CameraInstance;
 import io.github.mortuusars.exposure.server.CameraInstances;
 import io.github.mortuusars.exposure.world.level.LevelUtil;
@@ -459,20 +458,6 @@ public class CameraItem extends Item {
             player.playSound(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), 0.9f, 1f);
             player.displayClientMessage(Component.translatable("item.exposure.camera.camera_attachments.fail.shutter_open")
                   .withStyle(ChatFormatting.RED), true);
-            return true;
-        }
-
-        if (otherStack.isEmpty() && Config.Server.CAMERA_GUI_RIGHT_CLICK_OPEN_ATTACHMENTS.get()) {
-            if (!(slot.container instanceof Inventory)) {
-                return false; // Cannot open when not in player's inventory
-            }
-
-            if (player.isCreative() && player.level().isClientSide()) {
-                Packets.sendToServer(new ServerboundOpenCameraAttachmentsInCreativePacket(slot.getContainerSlot()));
-                return true;
-            }
-
-            openCameraAttachments(player, slot.getContainerSlot(), true);
             return true;
         }
 
