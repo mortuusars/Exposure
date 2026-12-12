@@ -16,6 +16,7 @@ import io.github.mortuusars.exposure.client.render.image.ImageRenderer;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographStyle;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographRenderer;
 import io.github.mortuusars.exposure.client.render.photograph.PhotographStyles;
+import io.github.mortuusars.exposure.data.check.UnusedSubtitleTranslationsChecker;
 import io.github.mortuusars.exposure.util.bugger.ExposureBuggerPage;
 import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
@@ -24,7 +25,7 @@ import io.github.mortuusars.mortaar.bugger.screen.BuggerScreen;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.exposure.integration.ModCompatibilityClient;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureType;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.photograph.PhotographType;
 import io.github.mortuusars.exposure.util.cycles.Cycles;
 import io.github.mortuusars.exposure.client.ExposureStore;
@@ -72,6 +73,10 @@ public class ExposureClient {
         ModCompatibilityClient.init();
 
         BuggerScreen.addPage(new ExposureBuggerPage());
+
+        if (Platform.isInDevEnv()) {
+            UnusedSubtitleTranslationsChecker.checkAndReport();
+        }
     }
 
     public static Cycles cycles() {
@@ -117,10 +122,10 @@ public class ExposureClient {
         });
 
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_has_lens"), (stack, level, entity, seed) ->
-              !Attachment.LENS.get(stack).isEmpty() ? 1 : 0);
+              !CameraAttachment.LENS.get(stack).isEmpty() ? 1 : 0);
 
         ItemProperties.register(Exposure.Items.CAMERA.get(), Exposure.resource("camera_has_flash"), (stack, level, entity, seed) ->
-              !Attachment.FLASH.get(stack).isEmpty() ? 1 : 0);
+              !CameraAttachment.FLASH.get(stack).isEmpty() ? 1 : 0);
 
         ItemProperties.register(Exposure.Items.CHROMATIC_SHEET.get(), Exposure.resource("channels"), (stack, clientLevel, livingEntity, seed) ->
               stack.getItem() instanceof ChromaticSheetItem chromaticSheet ?

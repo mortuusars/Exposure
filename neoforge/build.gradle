@@ -92,7 +92,7 @@ loom {
         data {
             data()
             programArgs "--all", "--mod", "${mod_id}"
-            programArgs "--output", project(':common').file("src/generated").absolutePath // Outputs to common project
+            programArgs "--output", project(':common').file("src/generated/resources").absolutePath // Outputs to common project
             programArgs "--existing", project(':common').file("src/main/resources").absolutePath // Makes datagen see resources from common folder
         }
 

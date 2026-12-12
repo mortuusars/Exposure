@@ -21,7 +21,7 @@ public class Config {
         public static final ModConfigSpec.ConfigValue<String> CAMERA_DEFAULT_FOCAL_RANGE;
         public static final ModConfigSpec.BooleanValue CAMERA_VIEWFINDER_ATTACK;
         public static final ModConfigSpec.BooleanValue WAIST_LEVEL_VIEWFINDER;
-        public static final ModConfigSpec.DoubleValue SELFIE_CAMERA_DISTANCE;
+        public static final ModConfigSpec.DoubleValue MAX_SELFIE_CAMERA_DISTANCE;
         public static final ModConfigSpec.BooleanValue TIMER_ATTRACTS_MOB_ATTENTION;
         public static final ModConfigSpec.IntValue TIMER_ATTENTION_RADIUS;
 
@@ -77,9 +77,9 @@ public class Config {
                         .comment("Can attack while looking through Viewfinder.",
                                 "Default: true")
                         .define("viewfinder_attacking", true);
-                SELFIE_CAMERA_DISTANCE = builder
+                MAX_SELFIE_CAMERA_DISTANCE = builder
                         .comment("Camera distance in thirdperson-front mode. Default: 1.75")
-                        .defineInRange("selfie_camera_distance", 1.75, 0.1, 4);
+                        .defineInRange("max_selfie_camera_distance", 1.75, 0.1, 4);
                 WAIST_LEVEL_VIEWFINDER = builder
                         .comment("Shifts viewfinder view down to match waist-level camera position. Default: false.")
                         .define("waist_level_viewfinder", false);

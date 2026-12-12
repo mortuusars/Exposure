@@ -3,7 +3,7 @@ package io.github.mortuusars.exposure.client.gui.tooltip;
 import io.github.mortuusars.exposure.ExposureClient;
 import io.github.mortuusars.exposure.world.item.PhotographItem;
 import io.github.mortuusars.exposure.world.inventory.tooltip.PhotographTooltip;
-import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
+import io.github.mortuusars.mortaar.util.ItemAndStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

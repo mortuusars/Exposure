@@ -6,7 +6,6 @@ import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.client.input.Keyboard;
 import io.github.mortuusars.exposure.client.viewfinder.ViewfinderComponent;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
@@ -24,7 +23,9 @@ public class ViewfinderSelfie extends ViewfinderComponent<CameraViewfinderInterf
     }
 
     public float getMaxCameraDistance() {
-        return Config.Server.SELFIE_CAMERA_DISTANCE.get().floatValue();
+        return getInterface().getCamera().getItem() instanceof CameraItem camera
+              ? camera.getMaxSelfieCameraDistance(getInterface().getCamera())
+              : Config.Server.MAX_SELFIE_CAMERA_DISTANCE.get().floatValue();
     }
 
     public double getCameraXRot() {
@@ -62,9 +63,9 @@ public class ViewfinderSelfie extends ViewfinderComponent<CameraViewfinderInterf
               && camera.isInSelfieMode(cameraStack);
 
         if (cameraInSelfieMode != inSelfieMode) {
-            CameraSettings.SELFIE_MODE.setAndSync(getInterface().getViewfinder(), inSelfieMode);
-            CameraSettings.SELFIE_ROTATION_X.setAndSync(getInterface().getViewfinder(), 0.0);
-            CameraSettings.SELFIE_ROTATION_Y.setAndSync(getInterface().getViewfinder(), 0.0);
+            Exposure.CameraSettings.SELFIE_MODE.changeAndSend(getInterface().getViewfinder(), inSelfieMode);
+            Exposure.CameraSettings.SELFIE_ROTATION_X.changeAndSend(getInterface().getViewfinder(), 0.0);
+            Exposure.CameraSettings.SELFIE_ROTATION_Y.changeAndSend(getInterface().getViewfinder(), 0.0);
             xRot = 0;
             yRot = 0;
             rawXRot = 0;
@@ -86,13 +87,13 @@ public class ViewfinderSelfie extends ViewfinderComponent<CameraViewfinderInterf
         if (xr != currentXRot) {
             this.currentXRot = getCameraXRot();
             this.xRot = xr;
-            CameraSettings.SELFIE_ROTATION_X.setAndSync(getInterface().getViewfinder(), this.xRot);
+            Exposure.CameraSettings.SELFIE_ROTATION_X.changeAndSend(getInterface().getViewfinder(), this.xRot);
         }
 
         if (yr != currentYRot) {
             this.currentYRot = getCameraYRot();
             this.yRot = yr;
-            CameraSettings.SELFIE_ROTATION_Y.setAndSync(getInterface().getViewfinder(), this.yRot);
+            Exposure.CameraSettings.SELFIE_ROTATION_Y.changeAndSend(getInterface().getViewfinder(), this.yRot);
         }
     }
 

@@ -18,11 +18,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class Sound {
     public static void play(Level level, double x, double y, double z, SoundEvent sound, SoundSource source) {
-        play(level, x, y, z, sound ,source, 1F, 1F, 0F);
+        play(level, x, y, z, sound, source, 1F, 1F, 0F);
     }
 
     public static void play(Level level, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch) {
-        play(level, x, y, z, sound ,source, volume, pitch, 0F);
+        play(level, x, y, z, sound, source, volume, pitch, 0F);
     }
 
     public static void play(Level level, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, float pitchVariability) {
@@ -138,9 +138,9 @@ public class Sound {
         return value - (variability / 2) + ThreadLocalRandom.current().nextFloat() * variability;
     }
 
-    public static void playShutterTicking(Entity entity, CameraId cameraId, int duration) {
+    public static void playShutterTicking(Entity entity, CameraId cameraId, int duration, boolean muffled) {
         if (!entity.level().isClientSide()) {
-            Packets.sendToAllClients(new ClientboundUniqueSoundPlayShutterTickingPacket(entity.getId(), cameraId, 1F, 1F, duration));
+            Packets.sendToAllClients(new ClientboundUniqueSoundPlayShutterTickingPacket(entity.getId(), cameraId, muffled, 1F, 1F, duration));
         }
     }
 }

@@ -35,7 +35,8 @@ Config:
 - Changed default value of `camera_film_frames_tooltip` config option from _true_ to _false_
 - Renamed config options:
   - `force_direct_capture` to `direct_capture`
-  - `hide_hud_while_in_viewfinder` `hide_gui_in_viewfinder`
+  - `hide_hud_while_in_viewfinder` to `hide_gui_in_viewfinder`
+  - `selfie_camera_distance` to `max_selfie_camera_distance`
 - Removed config options for UI colors 
   - Colors are now defined in `assets/exposure/color_scheme.json` file and can be overriden with a resourcepack
 - Removed `background_capture_use_panoramic_mode` config option

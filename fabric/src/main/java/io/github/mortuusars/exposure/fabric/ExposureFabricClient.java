@@ -30,7 +30,7 @@ public class ExposureFabricClient implements ClientModInitializer {
 
         ConfigScreenFactoryRegistry.INSTANCE.register(Exposure.ID, ConfigurationScreen::new);
 
-        ColorProviderRegistry.ITEM.register(CameraItem::getGlassTintColor, Exposure.Items.CAMERA.get());
+        ColorProviderRegistry.ITEM.register(CameraItem::getTintColor, Exposure.Items.CAMERA.get());
 
         Keyboard.registerKeymappings(KeyBindingHelper::registerKeyBinding);
 

@@ -16,13 +16,10 @@ import io.github.mortuusars.exposure.world.block.LightroomBlock;
 import io.github.mortuusars.exposure.world.block.entity.LightroomBlockEntity;
 import io.github.mortuusars.exposure.commands.argument.*;
 import io.github.mortuusars.exposure.world.camera.CameraId;
+import io.github.mortuusars.exposure.world.camera.component.*;
 import io.github.mortuusars.exposure.world.camera.film.properties.FilmStyle;
-import io.github.mortuusars.exposure.world.camera.component.CompositionGuide;
-import io.github.mortuusars.exposure.world.camera.component.FlashMode;
 import io.github.mortuusars.exposure.world.camera.ExposureType;
 import io.github.mortuusars.exposure.world.camera.capture.DitherMode;
-import io.github.mortuusars.exposure.world.camera.component.SelfTimer;
-import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
 import io.github.mortuusars.exposure.data.ColorPalette;
 import io.github.mortuusars.exposure.data.Filter;
 import io.github.mortuusars.exposure.data.Lens;
@@ -35,12 +32,11 @@ import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
 import io.github.mortuusars.exposure.world.entity.stand.SpyglassStand;
 import io.github.mortuusars.exposure.world.inventory.*;
 import io.github.mortuusars.exposure.world.item.*;
-import io.github.mortuusars.exposure.world.item.camera.CameraItem;
+import io.github.mortuusars.exposure.world.item.camera.*;
 import io.github.mortuusars.exposure.world.item.component.StackedPhotographs;
 import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
 import io.github.mortuusars.exposure.world.item.component.album.AlbumContent;
 import io.github.mortuusars.exposure.world.item.component.album.SignedAlbumContent;
-import io.github.mortuusars.exposure.world.item.camera.ShutterState;
 import io.github.mortuusars.exposure.world.item.crafting.recipe.ComponentTransferringRecipe;
 import io.github.mortuusars.exposure.world.item.crafting.recipe.FilmDevelopingRecipe;
 import io.github.mortuusars.exposure.world.item.crafting.recipe.PhotographAgingRecipe;
@@ -105,6 +101,7 @@ public class Exposure {
         SoundEvents.init();
         ArgumentTypes.init();
         Stats.init();
+        CameraSettings.init();
 
         Register.serverboundPacket(ServerboundAlbumSignPacket.TYPE, ServerboundAlbumSignPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundAlbumSyncNotePacket.TYPE, ServerboundAlbumSyncNotePacket.STREAM_CODEC);
@@ -291,6 +288,8 @@ public class Exposure {
 
         // Camera State
 
+        //TODO: remove 'persistent' from components that do not need it
+
         public static final DataComponentType<CameraId> CAMERA_ID = REGISTRAR.dataComponentType("camera_id",
               arg -> arg.persistent(CameraId.CODEC).networkSynchronized(CameraId.STREAM_CODEC));
 
@@ -356,6 +355,9 @@ public class Exposure {
               arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         public static final DataComponentType<StoredItemStack> FILTER = REGISTRAR.dataComponentType("camera_filter",
+              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+
+        public static final DataComponentType<StoredItemStack> MUFFLING = REGISTRAR.dataComponentType("camera_muffling",
               arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
 
         // Film
@@ -493,58 +495,96 @@ public class Exposure {
     }
 
     public static class SoundEvents {
-        public static final Supplier<SoundEvent> VIEWFINDER_OPEN = register("item", "camera.viewfinder_open");
-        public static final Supplier<SoundEvent> VIEWFINDER_CLOSE = register("item", "camera.viewfinder_close");
-        public static final Supplier<SoundEvent> SHUTTER_OPEN = register("item", "camera.shutter_open");
-        public static final Supplier<SoundEvent> SHUTTER_CLOSE = register("item", "camera.shutter_close");
-        public static final Supplier<SoundEvent> SHUTTER_TICKING = register("item", "camera.shutter_ticking");
-        public static final Supplier<SoundEvent> FILM_ADVANCE = register("item", "camera.film_advance");
-        public static final Supplier<SoundEvent> FILM_ADVANCE_LAST = register("item", "camera.film_advance_last");
-        public static final Supplier<SoundEvent> FILM_REMOVED = register("item", "camera.film_removed");
-        public static final Supplier<SoundEvent> CAMERA_GENERIC_CLICK = register("item", "camera.generic_click");
-        public static final Supplier<SoundEvent> CAMERA_BUTTON_CLICK = register("item", "camera.button_click");
-        public static final Supplier<SoundEvent> CAMERA_RELEASE_BUTTON_CLICK = register("item", "camera.release_button_click");
-        public static final Supplier<SoundEvent> CAMERA_DIAL_CLICK = register("item", "camera.dial_click");
-        public static final Supplier<SoundEvent> CAMERA_LENS_RING_CLICK = register("item", "camera.lens_ring_click");
-        public static final Supplier<SoundEvent> CAMERA_TIMER_TICK = register("item", "camera.timer_tick");
-        public static final Supplier<SoundEvent> LENS_INSERT = register("item", "camera.lens_insert");
-        public static final Supplier<SoundEvent> LENS_REMOVE = register("item", "camera.lens_remove");
-        public static final Supplier<SoundEvent> FILTER_INSERT = register("item", "camera.filter_insert");
-        public static final Supplier<SoundEvent> FILTER_REMOVE = register("item", "camera.filter_remove");
-        public static final Supplier<SoundEvent> FLASH = register("item", "camera.flash");
-        public static final Supplier<SoundEvent> INTERPLANAR_PROJECT = register("item", "camera.interplanar_projector.project");
+        // -- Block
 
-        public static final Supplier<SoundEvent> PHOTOGRAPH_PLACE = register("item", "photograph.place");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_BREAK = register("item", "photograph.break");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_RUSTLE = register("item", "photograph.rustle");
+        public static final Supplier<SoundEvent> LIGHTROOM_PRINT = register("block.lightroom.print");
 
-        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_PLACE = register("item", "photograph_frame.place");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_BREAK = register("item", "photograph_frame.break");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_ADD_ITEM = register("item", "photograph_frame.add_item");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_REMOVE_ITEM = register("item", "photograph_frame.remove_item");
-        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_ROTATE_ITEM = register("item", "photograph_frame.rotate_item");
+        // -- Item
 
-        //TODO: Rename sounds (and subtitles)
-        public static final Supplier<SoundEvent> CAMERA_STAND_PLACE = register("entity", "camera_stand.place");
-        public static final Supplier<SoundEvent> CAMERA_STAND_HIT = register("entity", "camera_stand.hit");
-        public static final Supplier<SoundEvent> CAMERA_STAND_BREAK = register("entity", "camera_stand.break");
-        public static final Supplier<SoundEvent> CAMERA_STAND_SET_CAMERA = register("entity", "camera_stand.set_camera");
-        public static final Supplier<SoundEvent> CAMERA_STAND_REMOVE_CAMERA = register("entity", "camera_stand.remove_camera");
+        public static final Supplier<SoundEvent> CAMERA_VIEWFINDER_OPEN = register("item.camera.viewfinder_open");
+        public static final Supplier<SoundEvent> CAMERA_VIEWFINDER_OPEN_MUFFLED = register("item.camera.viewfinder_open_muffled");
+        public static final Supplier<SoundEvent> CAMERA_VIEWFINDER_CLOSE = register("item.camera.viewfinder_close");
+        public static final Supplier<SoundEvent> CAMERA_VIEWFINDER_CLOSE_MUFFLED = register("item.camera.viewfinder_close_muffled");
 
-        public static final Supplier<SoundEvent> LIGHTROOM_PRINT = register("block", "lightroom.print");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_OPEN = register("item.camera.shutter_open");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_OPEN_MUFFLED = register("item.camera.shutter_open_muffled");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_CLOSE = register("item.camera.shutter_close");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_CLOSE_MUFFLED = register("item.camera.shutter_close_muffled");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_TICKING = register("item.camera.shutter_ticking");
+        public static final Supplier<SoundEvent> CAMERA_SHUTTER_TICKING_MUFFLED = register("item.camera.shutter_ticking_muffled");
 
-        public static final Supplier<SoundEvent> WRITE = register("misc", "write");
-        public static final Supplier<SoundEvent> BSOD = register("misc", "bsod");
+        public static final Supplier<SoundEvent> CAMERA_RELEASE_BUTTON_CLICK = register("item.camera.release_button_click");
+        public static final Supplier<SoundEvent> CAMERA_RELEASE_BUTTON_CLICK_MUFFLED = register("item.camera.release_button_click_muffled");
 
-        private static Supplier<SoundEvent> register(String category, String key) {
-            Preconditions.checkState(category != null && !category.isEmpty(), "'category' should not be empty.");
-            Preconditions.checkState(key != null && !key.isEmpty(), "'key' should not be empty.");
-            String path = category + "." + key;
+        public static final Supplier<SoundEvent> CAMERA_TIMER_TICK = register("item.camera.timer_tick");
+        public static final Supplier<SoundEvent> CAMERA_TIMER_TICK_MUFFLED = register("item.camera.timer_tick_muffled");
+
+        public static final Supplier<SoundEvent> CAMERA_BUTTON_CLICK = register("item.camera.button_click");
+        public static final Supplier<SoundEvent> CAMERA_BUTTON_CLICK_MUFFLED = register("item.camera.button_click_muffled");
+        public static final Supplier<SoundEvent> CAMERA_DIAL_CLICK = register("item.camera.dial_click");
+        public static final Supplier<SoundEvent> CAMERA_DIAL_CLICK_MUFFLED = register("item.camera.dial_click_muffled");
+        public static final Supplier<SoundEvent> CAMERA_LENS_CLICK = register("item.camera.lens_click");
+        public static final Supplier<SoundEvent> CAMERA_LENS_CLICK_MUFFLED = register("item.camera.lens_click_muffled");
+
+        public static final Supplier<SoundEvent> CAMERA_FILM_ADVANCE = register("item.camera.film_advance");
+        public static final Supplier<SoundEvent> CAMERA_FILM_ADVANCE_MUFFLED = register("item.camera.film_advance_muffled");
+        public static final Supplier<SoundEvent> CAMERA_FILM_ADVANCE_LAST = register("item.camera.film_advance_last");
+        public static final Supplier<SoundEvent> CAMERA_FILM_ADVANCE_LAST_MUFFLED = register("item.camera.film_advance_last_muffled");
+
+        public static final Supplier<SoundEvent> CAMERA_FILM_INSERT = register("item.camera.film_insert");
+        public static final Supplier<SoundEvent> CAMERA_FILM_REMOVE = register("item.camera.film_remove");
+        public static final Supplier<SoundEvent> CAMERA_FLASH_INSERT = register("item.camera.flash_insert");
+        public static final Supplier<SoundEvent> CAMERA_FLASH_REMOVE = register("item.camera.flash_remove");
+        public static final Supplier<SoundEvent> CAMERA_LENS_INSERT = register("item.camera.lens_insert");
+        public static final Supplier<SoundEvent> CAMERA_LENS_REMOVE = register("item.camera.lens_remove");
+        public static final Supplier<SoundEvent> CAMERA_FILTER_INSERT = register("item.camera.filter_insert");
+        public static final Supplier<SoundEvent> CAMERA_FILTER_REMOVE = register("item.camera.filter_remove");
+
+        public static final Supplier<SoundEvent> CAMERA_DISASSEMBLED = register("item.camera.disassembled");
+
+        // --
+
+        public static final Supplier<SoundEvent> FLASH_USE = register("item.flash.use");
+
+        // --
+
+        public static final Supplier<SoundEvent> INTERPLANAR_PROJECTOR_PROJECT = register("item.interplanar_projector.project");
+        public static final Supplier<SoundEvent> INTERPLANAR_PROJECTOR_BSOD = register("item.interplanar_projector.bsod");
+
+        // --
+
+        public static final Supplier<SoundEvent> PHOTOGRAPH_PLACE = register("item.photograph.place");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_BREAK = register("item.photograph.break");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_RUSTLE = register("item.photograph.rustle");
+
+        // -- Entity
+
+        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_PLACE = register("entity.photograph_frame.place");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_BREAK = register("entity.photograph_frame.break");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_ADD_ITEM = register("entity.photograph_frame.add_item");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_REMOVE_ITEM = register("entity.photograph_frame.remove_item");
+        public static final Supplier<SoundEvent> PHOTOGRAPH_FRAME_ROTATE_ITEM = register("entity.photograph_frame.rotate_item");
+
+        public static final Supplier<SoundEvent> EQUIPMENT_STAND_PLACE = register("entity.equipment_stand.place");
+        public static final Supplier<SoundEvent> EQUIPMENT_STAND_HIT = register("entity.equipment_stand.hit");
+        public static final Supplier<SoundEvent> EQUIPMENT_STAND_BREAK = register("entity.equipment_stand.break");
+        public static final Supplier<SoundEvent> EQUIPMENT_STAND_ADD_ITEM = register("entity.equipment_stand.add_item");
+        public static final Supplier<SoundEvent> EQUIPMENT_STAND_REMOVE_ITEM = register("entity.equipment_stand.remove_item");
+
+        public static final Supplier<SoundEvent> CAMERA_STAND_MALFUNCTION = register("entity.camera_stand.malfunction");
+        public static final Supplier<SoundEvent> CAMERA_STAND_REPAIR = register("entity.camera_stand.repair");
+
+        // -- Misc
+
+        public static final Supplier<SoundEvent> GENERIC_CLICK = register("misc.click");
+        public static final Supplier<SoundEvent> WRITE = register("misc.write");
+
+        private static Supplier<SoundEvent> register(String path) {
+            Preconditions.checkState(path != null && !path.isEmpty(), "'path' should not be empty.");
             return REGISTRAR.soundEvent(path, () -> SoundEvent.createVariableRangeEvent(Exposure.resource(path)));
         }
 
-        static void init() {
-        }
+        static void init() {}
     }
 
     public static class Stats {
@@ -613,6 +653,7 @@ public class Exposure {
             public static final TagKey<Item> FLASHES = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("flashes"));
             public static final TagKey<Item> LENSES = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("lenses"));
             public static final TagKey<Item> FILTERS = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("filters"));
+            public static final TagKey<Item> MUFFLING = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("muffling"));
 
             public static final TagKey<Item> RED_FILTERS = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("red_filters"));
             public static final TagKey<Item> GREEN_FILTERS = TagKey.create(net.minecraft.core.registries.Registries.ITEM, Exposure.resource("green_filters"));
@@ -648,5 +689,26 @@ public class Exposure {
         public static final ResourceKey<Registry<ColorPalette>> COLOR_PALETTE = ResourceKey.createRegistryKey(Exposure.resource("color_palette"));
         public static final ResourceKey<Registry<Lens>> LENS = ResourceKey.createRegistryKey(Exposure.resource("lens"));
         public static final ResourceKey<Registry<Filter>> FILTER = ResourceKey.createRegistryKey(Exposure.resource("filter"));
+    }
+
+    public static class CameraSettings {
+        public static final CameraSetting<Float> ZOOM = CameraSettingRegistry.register(resource("zoom"),
+              new CameraSetting<>(DataComponents.ZOOM, 0f, new CameraSound(SoundEvents.CAMERA_LENS_CLICK, SoundEvents.CAMERA_LENS_CLICK_MUFFLED)));
+        public static final CameraSetting<ShutterSpeed> SHUTTER_SPEED = CameraSettingRegistry.register(resource("shutter_speed"),
+                new CameraSetting<>(DataComponents.SHUTTER_SPEED, ShutterSpeed.DEFAULT, new CameraSound(SoundEvents.CAMERA_DIAL_CLICK, SoundEvents.CAMERA_DIAL_CLICK_MUFFLED)));
+        public static final CameraSetting<CompositionGuide> COMPOSITION_GUIDE = CameraSettingRegistry.register(resource("composition_guide"),
+                new CameraSetting<>(DataComponents.COMPOSITION_GUIDE, CompositionGuides.NONE, new CameraSound(SoundEvents.CAMERA_BUTTON_CLICK, SoundEvents.CAMERA_BUTTON_CLICK_MUFFLED)));
+        public static final CameraSetting<SelfTimer> SELF_TIMER = CameraSettingRegistry.register(resource("self_timer"),
+                new CameraSetting<>(DataComponents.SELF_TIMER, SelfTimer.OFF, new CameraSound(SoundEvents.CAMERA_BUTTON_CLICK, SoundEvents.CAMERA_BUTTON_CLICK_MUFFLED)));
+        public static final CameraSetting<FlashMode> FLASH_MODE = CameraSettingRegistry.register(resource("flash_mode"),
+                new CameraSetting<>(DataComponents.FLASH_MODE, FlashMode.OFF, new CameraSound(SoundEvents.CAMERA_BUTTON_CLICK, SoundEvents.CAMERA_BUTTON_CLICK_MUFFLED)));
+        public static final CameraSetting<Boolean> SELFIE_MODE = CameraSettingRegistry.register(resource("selfie"),
+              new CameraSetting<>(DataComponents.SELFIE_MODE, false, new CameraSound(SoundEvents.CAMERA_LENS_CLICK, SoundEvents.CAMERA_LENS_CLICK_MUFFLED)));
+        public static final CameraSetting<Double> SELFIE_ROTATION_X = CameraSettingRegistry.register(resource("selfie_rotation_x"),
+              new CameraSetting<>(DataComponents.SELFIE_ROTATION_X, 0.0, new CameraSound(SoundEvents.CAMERA_LENS_CLICK, SoundEvents.CAMERA_LENS_CLICK_MUFFLED)));
+        public static final CameraSetting<Double> SELFIE_ROTATION_Y = CameraSettingRegistry.register(resource("selfie_rotation_y"),
+              new CameraSetting<>(DataComponents.SELFIE_ROTATION_Y, 0.0, new CameraSound(SoundEvents.CAMERA_LENS_CLICK, SoundEvents.CAMERA_LENS_CLICK_MUFFLED)));
+
+        public static void init() {}
     }
 }

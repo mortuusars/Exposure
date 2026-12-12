@@ -8,9 +8,7 @@ import io.github.mortuusars.exposure.client.gui.screen.camera.button.FrameCounte
 import io.github.mortuusars.exposure.client.gui.screen.camera.button.ShutterSpeedButton;
 import io.github.mortuusars.exposure.client.viewfinder.ViewfinderControlsScreen;
 import io.github.mortuusars.exposure.world.camera.component.*;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.mortaar.client.gui.Sprites;
 import io.github.mortuusars.mortaar.client.resource.ColorScheme;
@@ -58,7 +56,8 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
     protected void init() {
         super.init();
 
-        boolean hasFlash = Attachment.FLASH.isPresent(getInterface().getCamera());
+        boolean hasFlash = getInterface().getCamera().getItem() instanceof CameraItem camera
+              && camera.hasFlash(getInterface().getCamera());
 
         int elementX = leftPos + 128 - (SIDE_BUTTONS_WIDTH + 1 + BUTTON_WIDTH + 1 + BUTTON_WIDTH + 1 + (hasFlash ? BUTTON_WIDTH + 1 : 0) + SIDE_BUTTONS_WIDTH) / 2;
         int elementY = topPos + 238;
@@ -114,17 +113,17 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
         List<ShutterSpeed> shutterSpeeds = getInterface().getCamera().getItem() instanceof CameraItem cameraItem
               ? cameraItem.getAvailableShutterSpeeds()
               : List.of(ShutterSpeed.DEFAULT);
-        ShutterSpeed currentShutterSpeed = CameraSettings.SHUTTER_SPEED.getOrDefault(getInterface().getCamera());
+        ShutterSpeed currentShutterSpeed = Exposure.CameraSettings.SHUTTER_SPEED.getOrDefault(getInterface().getCamera());
 
         return new ShutterSpeedButton(leftPos + 94, topPos + 226, 69, 12, shutterSpeeds,
               currentShutterSpeed, speed -> SHUTTER_SPEED_SPRITES, mainFontColor, edgeFontColor, edgeFocusedFontColor)
               .setDefaultTooltip(Tooltip.create(Component.translatable("gui.exposure.camera_controls.shutter_speed.tooltip")))
-              .onCycle(speed -> CameraSettings.SHUTTER_SPEED.setAndSync(getInterface().getViewfinder(), speed));
+              .onCycle(speed -> Exposure.CameraSettings.SHUTTER_SPEED.changeAndSend(getInterface().getViewfinder(), speed));
     }
 
     protected @NotNull Button createCompositionGuideButton() {
         List<CompositionGuide> guides = CompositionGuides.getGuides();
-        CompositionGuide currentGuide = CameraSettings.COMPOSITION_GUIDE.getOrDefault(getInterface().getCamera());
+        CompositionGuide currentGuide = Exposure.CameraSettings.COMPOSITION_GUIDE.getOrDefault(getInterface().getCamera());
         Function<CompositionGuide, WidgetSprites> spritesFunc = guide -> Sprites.threeStates(guide.buttonSpriteLocation());
 
         return new CycleButton<>(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, guides, currentGuide, spritesFunc)
@@ -132,12 +131,12 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
               .setTooltips(guide -> Component.translatable("gui.exposure.camera_controls.composition_guide.tooltip")
                     .append(CommonComponents.NEW_LINE)
                     .append(guide.translate().withStyle(ChatFormatting.GRAY)))
-              .onCycle(guide -> CameraSettings.COMPOSITION_GUIDE.setAndSync(getInterface().getViewfinder(), guide));
+              .onCycle(guide -> Exposure.CameraSettings.COMPOSITION_GUIDE.changeAndSend(getInterface().getViewfinder(), guide));
     }
 
     protected @NotNull Button createSelfTimerButton() {
         List<SelfTimer> values = Arrays.asList(SelfTimer.values());
-        SelfTimer currentValue = CameraSettings.SELF_TIMER.getOrDefault(getInterface().getCamera());
+        SelfTimer currentValue = Exposure.CameraSettings.SELF_TIMER.getOrDefault(getInterface().getCamera());
         Function<SelfTimer, WidgetSprites> spritesFunc = mode -> Sprites.threeStates(
               Exposure.resource("camera_controls/self_timer/timer_" + mode.getSerializedName()));
 
@@ -146,12 +145,12 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
               .setTooltips(mode -> Component.translatable("gui.exposure.camera_controls.self_timer.tooltip")
                     .append(CommonComponents.NEW_LINE)
                     .append(mode.translate().withStyle(ChatFormatting.GRAY)))
-              .onCycle(value -> CameraSettings.SELF_TIMER.setAndSync(getInterface().getViewfinder(), value));
+              .onCycle(value -> Exposure.CameraSettings.SELF_TIMER.changeAndSend(getInterface().getViewfinder(), value));
     }
 
     protected @NotNull Button createFlashModeButton() {
         List<FlashMode> modes = Arrays.asList(FlashMode.values());
-        FlashMode currentMode = CameraSettings.FLASH_MODE.getOrDefault(getInterface().getCamera());
+        FlashMode currentMode = Exposure.CameraSettings.FLASH_MODE.getOrDefault(getInterface().getCamera());
         Function<FlashMode, WidgetSprites> spritesFunc = mode -> Sprites.threeStates(
               Exposure.resource("camera_controls/flash_mode/flash_" + mode.getSerializedName()));
 
@@ -160,7 +159,7 @@ public class CameraViewfinderControlsScreen extends ViewfinderControlsScreen<Cam
               .setTooltips(mode -> Component.translatable("gui.exposure.camera_controls.flash_mode.tooltip")
                     .append(CommonComponents.NEW_LINE)
                     .append(mode.translate().withStyle(ChatFormatting.GRAY)))
-              .onCycle(mode -> CameraSettings.FLASH_MODE.setAndSync(getInterface().getViewfinder(), mode));
+              .onCycle(mode -> Exposure.CameraSettings.FLASH_MODE.changeAndSend(getInterface().getViewfinder(), mode));
     }
 
     protected void addSeparator(int x, int y) {

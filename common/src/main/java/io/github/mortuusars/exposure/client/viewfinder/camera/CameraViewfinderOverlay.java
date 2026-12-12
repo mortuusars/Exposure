@@ -7,9 +7,8 @@ import io.github.mortuusars.exposure.client.viewfinder.ViewfinderOverlay;
 import io.github.mortuusars.exposure.util.UnixTimestamp;
 import io.github.mortuusars.exposure.world.item.BrokenInterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.mortaar.client.resource.ColorScheme;
@@ -52,7 +51,7 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
     public void renderOpening(GuiGraphics graphics, DeltaTracker deltaTracker) {
         boolean drawGuide = true;
 
-        StoredItemStack filter = Attachment.FILTER.get(getInterface().getCamera());
+        StoredItemStack filter = CameraAttachment.FILTER.get(getInterface().getCamera());
         if (filter.getForReading().getItem() instanceof BrokenInterplanarProjectorItem brokenProjectorItem) {
             drawGuide = false;
             String errorCode = brokenProjectorItem.getErrorCode(filter.getForReading());
@@ -63,7 +62,7 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
         super.renderOpening(graphics, deltaTracker);
 
         if (drawGuide) {
-            ResourceLocation guideTexture = CameraSettings.COMPOSITION_GUIDE
+            ResourceLocation guideTexture = Exposure.CameraSettings.COMPOSITION_GUIDE
                   .getOrDefault(getInterface().getCamera())
                   .overlayTextureLocation();
             graphics.blit(guideTexture, 0, 0, 0, 0, getOpening().getWidth(), getOpening().getHeight(), getOpening().getWidth(), getOpening().getHeight());
@@ -138,7 +137,7 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
     }
 
     protected void renderStatusIcons(GuiGraphics graphics, DeltaTracker deltaTracker, ItemStack stack) {
-        ItemStack filmStack = Attachment.FILM.get(stack).getForReading();
+        ItemStack filmStack = CameraAttachment.FILM.get(stack).getForReading();
 
         if (filmStack.isEmpty()
               || !(filmStack.getItem() instanceof FilmRollItem filmRollItem)

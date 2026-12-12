@@ -47,7 +47,7 @@ public class SpyglassViewfinderInterface extends ViewfinderInterface {
             protected void onChanged() {
                 Packets.sendToServer(new ServerboundSpyglassStandSetZoomPacket(spyglassStand.getId(), (float)getZoom()));
                 Minecrft.levelOrThrow().playSound(Minecrft.playerOrThrow(), getViewfinder().getHolder().asHolderEntity(),
-                      Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), SoundSource.PLAYERS, 0.75f, 1f);
+                      Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), SoundSource.PLAYERS, 0.75f, 1f);
             }
         };
     }

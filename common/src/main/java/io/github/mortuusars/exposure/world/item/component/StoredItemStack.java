@@ -1,7 +1,7 @@
 package io.github.mortuusars.exposure.world.item.component;
 
 import com.mojang.serialization.Codec;
-import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
+import io.github.mortuusars.mortaar.util.ItemAndStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;

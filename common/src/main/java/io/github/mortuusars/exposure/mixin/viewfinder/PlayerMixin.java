@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,9 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings("AddedMixinMembersNamePattern") // Collisions are unlikely
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements ViewfinderOperator, CameraHolder {
-    @Shadow
-    public abstract boolean isLocalPlayer();
-
     @Unique
     @Nullable
     private ControlledViewfinder exposure$controlledViewfinder;
@@ -47,7 +43,7 @@ public abstract class PlayerMixin extends LivingEntity implements ViewfinderOper
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void onTick(CallbackInfo ci) {
-        if (!isLocalPlayer()
+        if (!level().isClientSide()
               && exposure$controlledViewfinder != null
               && !exposure$controlledViewfinder.stillValid()) {
             closeExposureViewfinder();
@@ -67,20 +63,21 @@ public abstract class PlayerMixin extends LivingEntity implements ViewfinderOper
 
         exposure$controlledViewfinder = viewfinder;
         viewfinder.open();
-        if (!isLocalPlayer()) {
+        if (!level().isClientSide()) {
+            Exposure.LOGGER.error(this.toString());
             Packets.sendToAllClients(viewfinder.createClientboundPacket());
         }
-        Exposure.LOGGER.debug("{}: {} opened", isLocalPlayer() ? "Client" : "Server", viewfinder);
+        Exposure.LOGGER.debug("{}: {} opened", level().isClientSide() ? "Client" : "Server", viewfinder);
     }
 
     @Override
     public void closeExposureViewfinder() {
         if (exposure$controlledViewfinder != null) {
             exposure$controlledViewfinder.close();
-            if (!isLocalPlayer()) {
+            if (!level().isClientSide()) {
                 Packets.sendToAllClients(new CommonViewfinderClosePacket(getId()));
             }
-            Exposure.LOGGER.debug("{}: {} closed", isLocalPlayer() ? "Client" : "Server", exposure$controlledViewfinder);
+            Exposure.LOGGER.debug("{}: {} closed", level().isClientSide() ? "Client" : "Server", exposure$controlledViewfinder);
             exposure$controlledViewfinder = null;
         }
     }

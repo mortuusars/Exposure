@@ -99,6 +99,7 @@ $RECYCLE.BIN/
 
 .gradle
 build/
+resources/.cache/
 
 # Ignore Gradle GUI config
 gradle-app.setting
@@ -117,3 +118,4 @@ run/
 
 /extra-mods*/
 /common/logs/
+/common/src/generated/resources/.cache/*

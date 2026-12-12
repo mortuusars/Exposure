@@ -47,7 +47,7 @@ public class FilmFrameInspectScreen extends Screen {
     public static final int FRAME_SIZE = 54;
 
     protected final Pager pager = new Pager()
-            .setChangeSound(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK))
+            .setChangeSound(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_CLICK))
             .onPageChanged(this::pageChanged);
 
     protected final SteppedZoom zoom = new SteppedZoom()

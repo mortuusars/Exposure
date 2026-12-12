@@ -69,7 +69,7 @@ public class InterplanarProjectorItem extends Item {
             setMode(stack, getMode(stack).cycle());
             slot.setChanged();
             if (player.level().isClientSide) {
-                player.playSound(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 0.6f, 1f);
+                player.playSound(Exposure.SoundEvents.GENERIC_CLICK.get(), 0.6f, 1f);
             }
             return true;
         }

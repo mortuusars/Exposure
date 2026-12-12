@@ -422,7 +422,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
         Preconditions.checkState(minecraft.gameMode != null);
         int buttonId = navigation == PagingDirection.NEXT ? LightroomMenu.NEXT_FRAME_BUTTON_ID : LightroomMenu.PREVIOUS_FRAME_BUTTON_ID;
         clickButton(buttonId);
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(),
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(),
                 1f, ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
 
         // Update block entity clientside to faster update advance frame arrows:
@@ -431,7 +431,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
 
     private void enterFrameInspectMode() {
         Minecraft.getInstance().setScreen(new LightroomFrameInspectScreen(this));
-        player.playSound(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), 1f, 1.3f);
+        player.playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 1f, 1.3f);
     }
 
     @Override

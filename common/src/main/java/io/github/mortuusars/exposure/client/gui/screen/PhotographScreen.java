@@ -20,10 +20,10 @@ import io.github.mortuusars.exposure.world.item.StackedPhotographsItem;
 import io.github.mortuusars.exposure.world.photograph.PhotographType;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.item.PhotographItem;
-import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
 import io.github.mortuusars.exposure.util.PagingDirection;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
 import io.github.mortuusars.mortaar.client.gui.Sprites;
+import io.github.mortuusars.mortaar.util.ItemAndStack;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
@@ -52,7 +52,7 @@ public class PhotographScreen extends Screen {
 
     protected final Pager pager = new Pager()
             .setCycled(true)
-            .setChangeSound(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK))
+            .setChangeSound(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_CLICK))
             .onPageChanged(this::pageChanged);
 
     protected final SteppedZoom zoom = new SteppedZoom()

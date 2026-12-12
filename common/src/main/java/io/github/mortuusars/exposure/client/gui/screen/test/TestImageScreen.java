@@ -284,13 +284,13 @@ public class TestImageScreen extends Screen {
 
     protected void capture() {
         if (isCapturing) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.GENERIC_CLICK.get(), 1f));
             Minecrft.playerOrThrow().displayClientMessage(Component.literal("Capture is in progress."), false);
             return;
         }
         isCapturing = true;
 
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_OPEN.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_SHUTTER_OPEN.get(), 1f));
 
         ExposureClient.cycles().enqueueTask(Capture.of(Capture.screenshot(), CaptureAction.hideGui())
                 .handleErrorAndGetResult(err -> Minecrft.execute(() ->
@@ -303,7 +303,7 @@ public class TestImageScreen extends Screen {
 
     protected void applyEdits() {
         if (renderableImage == null) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.GENERIC_CLICK.get(), 1f));
             Minecrft.playerOrThrow().displayClientMessage(Component.literal("No image to modify."), false);
             return;
         }
@@ -334,7 +334,7 @@ public class TestImageScreen extends Screen {
                     .modifyWith(ImageEffect.optional(aged.selected(), ImageEffect.AGED));
             ExposureClient.imageRenderer().clearCacheOf("test_image");
         } catch (Exception e) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.GENERIC_CLICK.get(), 1f));
             Minecrft.playerOrThrow().displayClientMessage(Component.literal("Failed to apply edits. " + e.getMessage()), false);
             Exposure.LOGGER.error("Failed to apply edits: ", e);
         }
@@ -353,7 +353,7 @@ public class TestImageScreen extends Screen {
         this.renderableImage = RenderableImage.of("test_image", image);
         applyEdits();
         ExposureClient.imageRenderer().clearCacheOf("test_image");
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_CLOSE.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_SHUTTER_CLOSE.get(), 1f));
         isCapturing = false;
     }
 

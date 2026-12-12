@@ -16,7 +16,6 @@ import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundClearRenderingCachePacket;
@@ -93,7 +92,7 @@ public class DebugCommand {
                     .setCropFactor(cameraItem.getCropFactor())
                     .setFilmProperties(cameraItem.getFilmProperties(cameraStack).withType(ExposureType.BLACK_AND_WHITE))
                     .setChromaticChannel(channel)
-                    .extraData(CaptureParameters.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrDefault(cameraStack))
+                    .extraData(CaptureParameters.SHUTTER_SPEED, Exposure.CameraSettings.SHUTTER_SPEED.getOrDefault(cameraStack))
                     .build();
 
             properties.add(params);

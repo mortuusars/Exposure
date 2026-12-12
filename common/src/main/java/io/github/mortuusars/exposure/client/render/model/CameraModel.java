@@ -4,7 +4,7 @@ import io.github.mortuusars.exposure.ExposureClient;
 import io.github.mortuusars.exposure.client.viewfinder.ViewfinderInterface;
 import io.github.mortuusars.exposure.client.viewfinder.camera.CameraViewfinderInterface;
 import io.github.mortuusars.mortaar.client.Minecrft;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import io.github.mortuusars.mortaar.Platform;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -44,11 +44,11 @@ public class CameraModel {
             models.add(Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_VIEWFINDER, stack, level, entity, seed));
         }
 
-        if (Attachment.FLASH.isPresent(stack)) {
+        if (CameraAttachment.FLASH.isPresent(stack)) {
             models.add(Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_FLASH, stack, level, entity, seed));
         }
 
-        if (Attachment.LENS.isPresent(stack)) {
+        if (CameraAttachment.LENS.isPresent(stack)) {
             models.add(Platform.Client.getModelWithOverrides(ExposureClient.Models.CAMERA_LENS, stack, level, entity, seed));
         }
 

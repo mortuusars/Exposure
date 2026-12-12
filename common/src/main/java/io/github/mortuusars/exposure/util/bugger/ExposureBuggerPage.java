@@ -182,7 +182,7 @@ public class ExposureBuggerPage implements BuggerScreenPage {
 
         this.renderableImage = image == null ? null : RenderableImage.of("test_image", image);
         ExposureClient.imageRenderer().clearCacheOf("test_image");
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_CLOSE.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_SHUTTER_CLOSE.get(), 1f));
         isCapturing = false;
     }
 
@@ -263,7 +263,7 @@ public class ExposureBuggerPage implements BuggerScreenPage {
         }
 
         videoFrames.add(RenderableImage.of("video_" + Minecrft.levelOrThrow().getGameTime(), image));
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_CLOSE.get(), 1f, 0.2f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_SHUTTER_CLOSE.get(), 1f, 0.2f));
         isCapturing = false;
     }
 }

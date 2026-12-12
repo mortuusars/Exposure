@@ -7,6 +7,7 @@ import io.github.mortuusars.exposure.world.sound.Sound;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
@@ -18,63 +19,71 @@ import java.util.function.*;
 
 /**
  * ItemStacks gotten from this class should NOT be modified under any circumstances.
- * Copy ItemStack and set with {@link Attachment#set(ItemStack, ItemStack)}.
+ * Copy ItemStack and set with {@link CameraAttachment#set(ItemStack, ItemStack)}.
  */
-public record Attachment<T extends Item>(ResourceLocation id,
-                                         DataComponentType<StoredItemStack> component,
-                                         Predicate<ItemStack> itemPredicate,
-                                         Class<T> itemType,
-                                         Supplier<Integer> maxCount,
-                                         Optional<SoundEffect> insertedSound,
-                                         Optional<SoundEffect> removedSound) {
-    public static final Attachment<FilmRollItem> FILM = new Attachment<>(
+public record CameraAttachment<T extends Item>(ResourceLocation id,
+                                               DataComponentType<StoredItemStack> component,
+                                               Predicate<ItemStack> itemPredicate,
+                                               Class<T> itemType,
+                                               Supplier<Integer> maxCount,
+                                               Optional<SoundEffect> insertedSound,
+                                               Optional<SoundEffect> removedSound) {
+    public static final CameraAttachment<FilmRollItem> FILM = new CameraAttachment<>(
             Exposure.resource("film"),
             Exposure.DataComponents.FILM,
             stack -> stack.getItem() instanceof FilmRollItem,
             FilmRollItem.class,
             () -> 1,
-            new SoundEffect(Exposure.SoundEvents.FILM_ADVANCE, 0.9F, 1F),
-            new SoundEffect(Exposure.SoundEvents.FILM_REMOVED, 0.7F, 1F));
-    public static final Attachment<Item> FLASH = new Attachment<>(
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_INSERT, 0.9F, 1F),
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_REMOVE, 0.7F, 1F));
+    public static final CameraAttachment<Item> FLASH = new CameraAttachment<>(
             Exposure.resource("flash"),
             Exposure.DataComponents.FLASH,
             stack -> stack.is(Exposure.Tags.Items.FLASHES),
             Item.class,
             () -> 1,
-            new SoundEffect(Exposure.SoundEvents.CAMERA_GENERIC_CLICK, 0.6F, 1.15F),
-            new SoundEffect(Exposure.SoundEvents.CAMERA_GENERIC_CLICK, 0.35F, 0.95F));
-    public static final Attachment<Item> LENS = new Attachment<>(
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_INSERT, 0.6F, 1.15F),
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_REMOVE, 0.35F, 0.95F));
+    public static final CameraAttachment<Item> LENS = new CameraAttachment<>(
             Exposure.resource("lens"),
             Exposure.DataComponents.LENS,
             stack -> stack.is(Exposure.Tags.Items.LENSES),
             Item.class,
             () -> 1,
-            new SoundEffect(Exposure.SoundEvents.LENS_INSERT),
-            new SoundEffect(Exposure.SoundEvents.LENS_REMOVE));
-    public static final Attachment<Item> FILTER = new Attachment<>(
+            new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_INSERT),
+            new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_REMOVE));
+    public static final CameraAttachment<Item> FILTER = new CameraAttachment<>(
             Exposure.resource("filter"),
             Exposure.DataComponents.FILTER,
             stack -> stack.is(Exposure.Tags.Items.FILTERS),
             Item.class,
             () -> 1,
-            new SoundEffect(Exposure.SoundEvents.FILTER_INSERT),
-            new SoundEffect(Exposure.SoundEvents.FILTER_REMOVE, 0.5F));
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_INSERT),
+            new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_REMOVE, 0.5F));
+    public static final CameraAttachment<Item> MUFFLING = new CameraAttachment<>(
+          Exposure.resource("muffling"),
+          Exposure.DataComponents.MUFFLING,
+          stack -> stack.is(Exposure.Tags.Items.MUFFLING),
+          Item.class,
+          () -> 1,
+          new SoundEffect(() -> SoundEvents.WOOL_PLACE, 0.6F, 1.15F),
+          new SoundEffect(() -> SoundEvents.WOOL_BREAK, 0.35F, 0.95F));
 
-    public Attachment(ResourceLocation id,
-                      DataComponentType<StoredItemStack> component,
-                      Predicate<ItemStack> itemPredicate,
-                      Class<T> itemType,
-                      Supplier<Integer> maxCount,
-                      SoundEffect insertedSound,
-                      SoundEffect removedSound) {
+    public CameraAttachment(ResourceLocation id,
+                            DataComponentType<StoredItemStack> component,
+                            Predicate<ItemStack> itemPredicate,
+                            Class<T> itemType,
+                            Supplier<Integer> maxCount,
+                            SoundEffect insertedSound,
+                            SoundEffect removedSound) {
         this(id, component, itemPredicate, itemType, maxCount, Optional.of(insertedSound), Optional.of(removedSound));
     }
 
-    public Attachment(ResourceLocation id,
-                      DataComponentType<StoredItemStack> component,
-                      Predicate<ItemStack> itemPredicate,
-                      Class<T> itemType,
-                      Supplier<Integer> maxCount) {
+    public CameraAttachment(ResourceLocation id,
+                            DataComponentType<StoredItemStack> component,
+                            Predicate<ItemStack> itemPredicate,
+                            Class<T> itemType,
+                            Supplier<Integer> maxCount) {
         this(id, component, itemPredicate, itemType, maxCount, Optional.empty(), Optional.empty());
     }
 
@@ -82,13 +91,13 @@ public record Attachment<T extends Item>(ResourceLocation id,
         return itemPredicate.test(stack);
     }
 
-    public boolean isEmpty(ItemStack stack) {
+    public boolean isPresent(ItemStack stack) {
         StoredItemStack storedItemStack = get(stack);
-        return storedItemStack.isEmpty() || !itemType.isInstance(storedItemStack.getItem());
+        return !storedItemStack.isEmpty() && itemType.isInstance(storedItemStack.getItem());
     }
 
-    public boolean isPresent(ItemStack stack) {
-        return !isEmpty(stack);
+    public boolean isEmpty(ItemStack stack) {
+        return !isPresent(stack);
     }
 
     /**
@@ -101,7 +110,7 @@ public record Attachment<T extends Item>(ResourceLocation id,
     /**
      * ItemStacks gotten from this method should NOT be modified under any circumstances.
      */
-    public Attachment<T> ifPresent(ItemStack stack, BiConsumer<T, ItemStack> ifPresent) {
+    public CameraAttachment<T> ifPresent(ItemStack stack, BiConsumer<T, ItemStack> ifPresent) {
         StoredItemStack storedItemStack = get(stack);
         if (itemType.isInstance(storedItemStack.getItem())) {
             ifPresent.accept(itemType.cast(storedItemStack.getItem()), storedItemStack.getForReading());
@@ -112,7 +121,7 @@ public record Attachment<T extends Item>(ResourceLocation id,
     /**
      * ItemStacks gotten from this method should NOT be modified under any circumstances.
      */
-    public Attachment<T> ifPresent(ItemStack stack, Consumer<ItemStack> ifPresent) {
+    public CameraAttachment<T> ifPresent(ItemStack stack, Consumer<ItemStack> ifPresent) {
         StoredItemStack storedItemStack = get(stack);
         if (itemType.isInstance(storedItemStack.getItem())) {
             ifPresent.accept(storedItemStack.getForReading());
@@ -123,7 +132,7 @@ public record Attachment<T extends Item>(ResourceLocation id,
     /**
      * ItemStacks gotten from this method should NOT be modified under any circumstances.
      */
-    public Attachment<T> orElse(ItemStack stack, Runnable orElse) {
+    public CameraAttachment<T> orElse(ItemStack stack, Runnable orElse) {
         StoredItemStack storedItemStack = get(stack);
         if (!itemType.isInstance(storedItemStack.getItem())) {
             orElse.run();
@@ -134,7 +143,7 @@ public record Attachment<T extends Item>(ResourceLocation id,
     /**
      * ItemStacks gotten from this method should NOT be modified under any circumstances.
      */
-    public Attachment<T> ifPresentOrElse(ItemStack stack, BiConsumer<T, ItemStack> ifPresent, Runnable orElse) {
+    public CameraAttachment<T> ifPresentOrElse(ItemStack stack, BiConsumer<T, ItemStack> ifPresent, Runnable orElse) {
         return ifPresent(stack, ifPresent).orElse(stack, orElse);
     }
 
@@ -172,7 +181,7 @@ public record Attachment<T extends Item>(ResourceLocation id,
                 : orElseSupplier.get();
     }
 
-    public Attachment<T> set(ItemStack stack, ItemStack attachment) {
+    public CameraAttachment<T> set(ItemStack stack, ItemStack attachment) {
         if (attachment.isEmpty()) {
             stack.remove(component);
         } else {

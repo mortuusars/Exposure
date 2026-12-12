@@ -7,7 +7,6 @@ import io.github.mortuusars.exposure.world.camera.component.FocalRange;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ControlledViewfinder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ControlledViewfinderOnStand;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.camera.CameraSettings;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.client.CameraType;
 import net.minecraft.world.item.ItemStack;
@@ -72,10 +71,10 @@ public class CameraViewfinderInterface extends ViewfinderInterface {
               ? cameraItem.getFocalRange(Minecrft.registryAccess(), getCamera())
               : FocalRange.getDefault();
 
-        return new ViewfinderZoom(this, focalRange, CameraSettings.ZOOM.getOrDefault(getCamera())) {
+        return new ViewfinderZoom(this, focalRange, Exposure.CameraSettings.ZOOM.getOrDefault(getCamera())) {
             @Override
             protected void onChanged() {
-                CameraSettings.ZOOM.setAndSync(getViewfinder(), (float) getZoom());
+                Exposure.CameraSettings.ZOOM.changeAndSend(getViewfinder(), (float) getZoom());
             }
         };
     }
@@ -106,8 +105,8 @@ public class CameraViewfinderInterface extends ViewfinderInterface {
 
     @Override
     public float modifyMaxCameraDistance(float distance) {
-        return getCamera().getItem() instanceof CameraItem camera
-              ? Math.min(distance, camera.getSelfieCameraDistance(getCamera()))
+        return getSelfie().isInSelfieMode()
+              ? Math.min(distance, getSelfie().getMaxCameraDistance())
               : distance;
     }
 

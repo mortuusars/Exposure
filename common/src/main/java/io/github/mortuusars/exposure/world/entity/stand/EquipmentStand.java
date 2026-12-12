@@ -121,23 +121,23 @@ public class EquipmentStand extends Entity {
     }
 
     public void playPlaceSound() {
-        playSound(Exposure.SoundEvents.CAMERA_STAND_PLACE.get(), 0.8F, 1.0F);
+        playSound(Exposure.SoundEvents.EQUIPMENT_STAND_PLACE.get(), 0.8F, 1.0F);
     }
 
     public void playHitSound() {
-        playSound(Exposure.SoundEvents.CAMERA_STAND_HIT.get(), 0.8F, 1.0F);
+        playSound(Exposure.SoundEvents.EQUIPMENT_STAND_HIT.get(), 0.8F, 1.0F);
     }
 
     public void playBreakSound() {
-        playSound(Exposure.SoundEvents.CAMERA_STAND_BREAK.get(), 1.0F, 1.0F);
+        playSound(Exposure.SoundEvents.EQUIPMENT_STAND_BREAK.get(), 1.0F, 1.0F);
     }
 
     public void playItemSetSound() {
-        playSound(Exposure.SoundEvents.CAMERA_STAND_SET_CAMERA.get(), 0.8F, 1.0F);
+        playSound(Exposure.SoundEvents.EQUIPMENT_STAND_ADD_ITEM.get(), 0.8F, 1.0F);
     }
 
     public void playItemRemoveSound() {
-        playSound(Exposure.SoundEvents.CAMERA_STAND_REMOVE_CAMERA.get(), 0.8F, 1.0F);
+        playSound(Exposure.SoundEvents.EQUIPMENT_STAND_REMOVE_ITEM.get(), 0.8F, 1.0F);
     }
 
     public void playSound(SoundEvent event, float volume, float pitch) {

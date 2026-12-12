@@ -3,7 +3,7 @@ package io.github.mortuusars.exposure.world.item.component;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import io.github.mortuusars.exposure.world.item.PhotographItem;
-import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
+import io.github.mortuusars.mortaar.util.ItemAndStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

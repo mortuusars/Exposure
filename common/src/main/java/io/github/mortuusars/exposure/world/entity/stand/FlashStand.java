@@ -2,7 +2,7 @@ package io.github.mortuusars.exposure.world.entity.stand;
 
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.world.block.FlashBlock;
-import io.github.mortuusars.exposure.world.item.camera.FlashComponent;
+import io.github.mortuusars.exposure.world.item.camera.Flash;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -162,7 +162,7 @@ public class FlashStand extends EquipmentStand /*implements RotatableEquipmentSt
         if (!isClientSide()) {
             setPrimed(!isPrimed());
         }
-        player.level().playSound(player, this, Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), SoundSource.PLAYERS, 1, 1);
+        player.level().playSound(player, this, Exposure.SoundEvents.GENERIC_CLICK.get(), SoundSource.PLAYERS, 1, 1);
         return InteractionResult.SUCCESS;
     }
 
@@ -173,10 +173,10 @@ public class FlashStand extends EquipmentStand /*implements RotatableEquipmentSt
         }
 
         if (level() instanceof ServerLevel level) {
-            FlashComponent flash = new FlashComponent();
+            Flash flash = new Flash();
             ServerPlayer owner = player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
             if (flash.fire(level, getEyePosition(), getLookAngle(), owner, this, 45, 24)) {
-                startCooldown(flash.getCooldown());
+                startCooldown(flash.cooldown);
                 setLitTime(FlashBlock.LIFETIME_TICKS);
             }
         }

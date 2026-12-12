@@ -2,7 +2,7 @@ package io.github.mortuusars.exposure.advancements.predicate;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.LocationPredicate;
@@ -32,10 +32,10 @@ public record CameraPredicate(Optional<ItemPredicate> camera,
         if (!(cameraStack.getItem() instanceof CameraItem)) return false;
 
         return (camera.isEmpty() || camera.get().test(cameraStack))
-                && (film.isEmpty() || film.get().test(Attachment.FILM.get(cameraStack).getForReading()))
-                && (flash.isEmpty() || flash.get().test(Attachment.FLASH.get(cameraStack).getForReading()))
-                && (lens.isEmpty() || lens.get().test(Attachment.LENS.get(cameraStack).getForReading()))
-                && (filter.isEmpty() || filter.get().test(Attachment.FILTER.get(cameraStack).getForReading()))
+                && (film.isEmpty() || film.get().test(CameraAttachment.FILM.get(cameraStack).getForReading()))
+                && (flash.isEmpty() || flash.get().test(CameraAttachment.FLASH.get(cameraStack).getForReading()))
+                && (lens.isEmpty() || lens.get().test(CameraAttachment.LENS.get(cameraStack).getForReading()))
+                && (filter.isEmpty() || filter.get().test(CameraAttachment.FILTER.get(cameraStack).getForReading()))
                 && (location.isEmpty() || location.get().matches(level, cameraLocation.x, cameraLocation.y, cameraLocation.z));
     }
 }

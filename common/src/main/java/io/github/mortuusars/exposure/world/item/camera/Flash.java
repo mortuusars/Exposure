@@ -14,27 +14,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class FlashComponent {
-    protected Supplier<SoundEvent> sound = Exposure.SoundEvents.FLASH;
-    protected int cooldown = 20;
-
-    public SoundEvent getSound() {
-        return sound.get();
-    }
-
-    public FlashComponent setSound(Supplier<SoundEvent> sound) {
-        this.sound = sound;
-        return this;
-    }
-
-    public int getCooldown() {
-        return cooldown; //Ticks
-    }
-
-    public FlashComponent setCooldown(int cooldown) {
-        this.cooldown = cooldown;
-        return this;
-    }
+public class Flash {
+    public Supplier<SoundEvent> sound = Exposure.SoundEvents.FLASH_USE;
+    public int cooldown = 20;
 
     // --
 
@@ -51,8 +33,8 @@ public class FlashComponent {
     public void applyEffects(ServerLevel level, Vec3 origin, Vec3 direction, @Nullable ServerPlayer owner, @Nullable Entity entity) {
         Vec3 effectsPos = getEffectsPosition(origin, direction);
 
-        level.playSound(null, effectsPos.x(), effectsPos.y(), effectsPos.z(), getSound(),
-              entity != null ? entity.getSoundSource() : SoundSource.NEUTRAL);
+        level.playSound(null, effectsPos.x(), effectsPos.y(), effectsPos.z(), sound.get(),
+              entity != null ? entity.getSoundSource() : SoundSource.NEUTRAL, 1.5f, 1);
 
         if (entity != null) {
             entity.gameEvent(GameEvent.PRIME_FUSE);

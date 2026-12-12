@@ -3,7 +3,7 @@ package io.github.mortuusars.exposure.client.gui.tooltip;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
 import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,10 +31,10 @@ public class CameraClientTooltip implements ClientTooltipComponent {
 
     public CameraClientTooltip(CameraTooltip tooltip) {
         cameraStack = tooltip.stack();
-        filmStack = Attachment.FILM.get(tooltip.stack()).getForReading();
-        flashStack = Attachment.FLASH.get(tooltip.stack()).getForReading();
-        lensStack = Attachment.LENS.get(tooltip.stack()).getForReading();
-        filterStack = Attachment.FILTER.get(tooltip.stack()).getForReading();
+        filmStack = CameraAttachment.FILM.get(tooltip.stack()).getForReading();
+        flashStack = CameraAttachment.FLASH.get(tooltip.stack()).getForReading();
+        lensStack = CameraAttachment.LENS.get(tooltip.stack()).getForReading();
+        filterStack = CameraAttachment.FILTER.get(tooltip.stack()).getForReading();
 
         rightSideItems = Stream.of(flashStack, lensStack, filterStack)
               .filter(stack -> !stack.isEmpty())

@@ -34,7 +34,7 @@ public record ServerboundSpyglassStandSetZoomPacket(int standId, float zoom) imp
         if (player.level().getEntity(standId) instanceof SpyglassStand stand) {
             stand.setZoom(zoom);
             Minecrft.levelOrThrow().playSound(player, stand,
-                  Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), SoundSource.PLAYERS, 0.75f, 1f);
+                  Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), SoundSource.PLAYERS, 0.75f, 1f);
             return true;
         }
         return false;

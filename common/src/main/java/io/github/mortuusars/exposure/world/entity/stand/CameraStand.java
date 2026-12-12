@@ -8,7 +8,7 @@ import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
 import io.github.mortuusars.exposure.world.inventory.CameraOnStandAttachmentsMenu;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import io.github.mortuusars.exposure.world.sound.Sound;
 import io.github.mortuusars.mortaar.Platform;
@@ -282,7 +282,7 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
         }
 
         cameraItem.setDisassembled(cameraStack, true);
-        Sound.play(player, Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), SoundSource.PLAYERS, 0.9f, 0.9f, 0.2f);
+        Sound.play(player, Exposure.SoundEvents.GENERIC_CLICK.get(), SoundSource.PLAYERS, 0.9f, 0.9f, 0.2f);
 
         return InteractionResult.SUCCESS;
     }
@@ -324,7 +324,7 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
 
     protected boolean shouldMalfunction(Player player) {
         if (!Config.Server.CAMERA_STAND_FALLBACK_TO_OTHER_PLAYERS_PROJECTOR.get()
-              && Attachment.FILTER.get(getItem()).getItem() instanceof InterplanarProjectorItem
+              && CameraAttachment.FILTER.get(getItem()).getItem() instanceof InterplanarProjectorItem
               && !player.getUUID().equals(getOwnerPlayerUuid())) {
             return true;
         }
@@ -340,7 +340,7 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
             getOperator().closeExposureViewfinder();
         }
         setMalfunctioned(true);
-        playSound(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get());
+        playSound(Exposure.SoundEvents.GENERIC_CLICK.get());
     }
 
     // --

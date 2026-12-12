@@ -85,7 +85,7 @@ public class ItemListScreen extends Screen {
             rowY += 18;
         }
 
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.GENERIC_CLICK.get(), 1f));
     }
 
     @Override

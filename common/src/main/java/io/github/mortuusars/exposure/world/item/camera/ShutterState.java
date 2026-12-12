@@ -27,13 +27,7 @@ public record ShutterState(boolean isOpen, long openedAtTick, ShutterSpeed shutt
         return new ShutterState(true, openedAt, shutterSpeed);
     }
 
-    public static ShutterState closed() {
-        return CLOSED;
-    }
-
     public long getCloseTick() {
-        // Shutter speed duration should be at least 2 ticks so that it has enough time to be visible in a viewfinder overlay.
-        // It probably would've been better to implement this prolongation client-side, but this is
         return isOpen ? openedAtTick + shutterSpeed.getDurationTicks() : -1;
     }
 }

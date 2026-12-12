@@ -29,7 +29,7 @@ public class NeoForgeClientEvents {
 
         @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-            event.register(CameraItem::getGlassTintColor, Exposure.Items.CAMERA.get());
+            event.register(CameraItem::getTintColor, Exposure.Items.CAMERA.get());
         }
 
         @SubscribeEvent

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import java.util.List;
 
 public class CameraStandTooltip {
-    public static void render(GuiGraphics guiGraphics, DeltaTracker partialTick) {
+    public static void render(GuiGraphics graphics, DeltaTracker partialTick) {
         if (!Config.Client.CAMERA_STAND_TOOLTIP.get()) return;
         Minecraft minecraft = Minecrft.get();
         if (minecraft.options.hideGui) return;
@@ -30,16 +30,16 @@ public class CameraStandTooltip {
         if (stand.isMalfunctioned()) {
             List<FormattedCharSequence> lines = Minecrft.get().font.split(Component.translatable("gui.exposure.camera_stand.tooltip.malfunctioned")
                     .withStyle(ChatFormatting.RED), 230);
-            guiGraphics.renderTooltip(minecraft.font, lines, x, y + 12);
+            graphics.renderTooltip(minecraft.font, lines, x, y + 12);
         } else {
-            TooltipRenderUtil.renderTooltipBackground(guiGraphics, x, y, 18, 18, 400);
+            TooltipRenderUtil.renderTooltipBackground(graphics, x, y, 18, 18, 400);
 
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0, 0, 400);
-            guiGraphics.renderItem(stand.getItem(), x + 1, y + 1);
-            guiGraphics.pose().popPose();
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 400);
+            graphics.renderItem(stand.getItem(), x + 1, y + 1);
+            graphics.pose().popPose();
 
-            guiGraphics.renderTooltip(minecraft.font, stand.getItem(), x + 16, y + 12);
+            graphics.renderTooltip(minecraft.font, stand.getItem(), x + 16, y + 12);
         }
     }
 }

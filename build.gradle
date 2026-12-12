@@ -148,8 +148,16 @@ subprojects {
 
         runs {
             client {
-                programArgs "--username", "Dev"
                 vmArgs '-XX:+AllowEnhancedClassRedefinition', '-XX:HotswapAgent=fatjar', '-Dfabric-tag-conventions-v2.missingTagTranslationWarning=VERBOSE'
+            }
+
+            create("client1") {
+                inherit(getByName("client"))
+
+                name("Client")
+                programArgs("--username", "Dev")
+
+                client()
             }
 
             create("client2") {

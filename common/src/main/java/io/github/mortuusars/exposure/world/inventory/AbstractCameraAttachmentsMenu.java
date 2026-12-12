@@ -1,9 +1,9 @@
 package io.github.mortuusars.exposure.world.inventory;
 
 import io.github.mortuusars.exposure.Exposure;
-import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
 import io.github.mortuusars.exposure.world.inventory.slot.FilteredSlot;
-import io.github.mortuusars.exposure.world.item.camera.Attachment;
+import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import io.github.mortuusars.mortaar.util.supporter.Supporters;
 import net.minecraft.world.Container;
@@ -29,7 +29,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
 
     protected final Player player;
     protected final CameraAccess cameraAccess;
-    protected final List<Attachment<?>> attachments;
+    protected final List<CameraAttachment<?>> attachments;
 
     protected boolean clientContentsInitialized;
 
@@ -71,7 +71,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
 
     protected void onContainerChanged(Container c) {
         for (int slotId = 0; slotId < c.getContainerSize(); slotId++) {
-            Attachment<?> attachment = attachments.get(slotId);
+            CameraAttachment<?> attachment = attachments.get(slotId);
             attachment.set(getCamera().getStack(), c.getItem(slotId));
         }
     }
@@ -87,14 +87,14 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
     }
 
     protected void addAttachmentSlots(Container container) {
-        Map<Attachment<?>, Vector2i> slotPositions = Map.of(
-                Attachment.FILM, new Vector2i(13, 42),
-                Attachment.FLASH, new Vector2i(147, 15),
-                Attachment.LENS, new Vector2i(147, 43),
-                Attachment.FILTER, new Vector2i(147, 71));
+        Map<CameraAttachment<?>, Vector2i> slotPositions = Map.of(
+                CameraAttachment.FILM, new Vector2i(13, 42),
+                CameraAttachment.FLASH, new Vector2i(147, 15),
+                CameraAttachment.LENS, new Vector2i(147, 43),
+                CameraAttachment.FILTER, new Vector2i(147, 71));
 
         for (int index = 0; index < attachments.size(); index++) {
-            Attachment<?> attachmentType = attachments.get(index);
+            CameraAttachment<?> attachmentType = attachments.get(index);
             Vector2i pos = slotPositions.get(attachmentType);
             addSlot(new FilteredSlot(container, index, pos.x(), pos.y(), 1,
                     this::onItemInSlotChanged, attachmentType.itemPredicate()));
@@ -119,7 +119,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
         int slotId = args.slot().getSlotId();
         ItemStack newStack = args.newStack();
 
-        Attachment<?> attachment = attachments.get(slotId);
+        CameraAttachment<?> attachment = attachments.get(slotId);
 
         if (clientContentsInitialized) {
             if (!newStack.isEmpty()) {
@@ -128,7 +128,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
                 attachment.playRemoveSoundSided(player);
             }
 
-            getCamera().apply((item, stack) -> item.actionPerformed(stack, (CameraHolder) player));
+            getCamera().apply((item, stack) -> item.actionPerformed(stack, (ViewfinderOperator) player));
         }
     }
 

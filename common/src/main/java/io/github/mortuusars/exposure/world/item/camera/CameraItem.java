@@ -3,12 +3,10 @@ package io.github.mortuusars.exposure.world.item.camera;
 import com.google.common.base.Preconditions;
 import io.github.mortuusars.exposure.*;
 import io.github.mortuusars.exposure.data.*;
-import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundShutterOpenedPacket;
 import io.github.mortuusars.exposure.world.camera.component.FlashMode;
 import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraControlledViewfinderInHand;
-import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
 import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.mortaar.util.color.Color;
@@ -39,7 +37,6 @@ import io.github.mortuusars.mortaar.Platform;
 import io.github.mortuusars.mortaar.world.item.ApplicationTargetItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,7 +45,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -59,7 +55,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Inventory;
@@ -90,11 +85,18 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     public static final int BASE_COOLDOWN = 2;
     public static final int PROJECT_COOLDOWN = 20;
 
-    protected final Shutter shutter;
-    protected final Timer timer;
-    protected final FlashComponent flash;
-    protected final List<Attachment<?>> attachments;
-    protected final List<ShutterSpeed> availableShutterSpeeds;
+    public CameraSound viewfinderOpenSound = new CameraSound(
+          Exposure.SoundEvents.CAMERA_VIEWFINDER_OPEN, Exposure.SoundEvents.CAMERA_VIEWFINDER_OPEN_MUFFLED);
+    public CameraSound viewfinderCloseSound = new CameraSound(
+          Exposure.SoundEvents.CAMERA_VIEWFINDER_CLOSE, Exposure.SoundEvents.CAMERA_VIEWFINDER_CLOSE_MUFFLED);
+    public CameraSound releaseButtonSound = new CameraSound(
+          Exposure.SoundEvents.CAMERA_RELEASE_BUTTON_CLICK, Exposure.SoundEvents.CAMERA_RELEASE_BUTTON_CLICK_MUFFLED);
+
+    protected Shutter shutter;
+    protected Timer timer;
+    protected Flash flash;
+    protected List<CameraAttachment<?>> attachments;
+    protected List<ShutterSpeed> availableShutterSpeeds;
 
     public CameraItem(Properties properties) {
         super(properties);
@@ -103,25 +105,22 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         this.flash = createFlash();
         this.attachments = defineAttachments();
         this.availableShutterSpeeds = defineShutterSpeeds();
-
-        shutter.onOpen(this::onShutterOpen);
-        shutter.onClosed(this::onShutterClosed);
     }
 
     protected Shutter createShutter() {
-        return new Shutter();
+        return new Shutter(this);
     }
 
     protected Timer createTimer() {
-        return new Timer();
+        return new Timer(this);
     }
 
-    protected FlashComponent createFlash() {
-        return new FlashComponent();
+    protected Flash createFlash() {
+        return new Flash();
     }
 
-    protected @NotNull List<Attachment<?>> defineAttachments() {
-        return List.of(Attachment.FILM, Attachment.FLASH, Attachment.LENS, Attachment.FILTER);
+    protected @NotNull List<CameraAttachment<?>> defineAttachments() {
+        return List.of(CameraAttachment.FILM, CameraAttachment.FLASH, CameraAttachment.LENS, CameraAttachment.FILTER);
     }
 
     protected List<ShutterSpeed> defineShutterSpeeds() {
@@ -153,16 +152,22 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return timer;
     }
 
-    public FlashComponent getFlash() {
+    public Flash getFlash() {
         return flash;
     }
 
+    // --
+
+    public boolean isMuffled(ItemStack stack) {
+        return CameraAttachment.MUFFLING.isPresent(stack);
+    }
+
     public boolean hasFlash(ItemStack cameraStack) {
-        return Attachment.FLASH.isPresent(cameraStack);
+        return CameraAttachment.FLASH.isPresent(cameraStack);
     }
 
     public boolean shouldFlashFire(ItemStack camera, int lightLevel) {
-        return switch (CameraSettings.FLASH_MODE.getOrDefault(camera)) {
+        return switch (Exposure.CameraSettings.FLASH_MODE.getOrDefault(camera)) {
             case ON -> true;
             case AUTO -> lightLevel < 8;
             case REMOTE, OFF -> false;
@@ -198,7 +203,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
             executingPlayer.awardStat(Exposure.Stats.FLASHES_TRIGGERED.get());
         }
 
-        if (firedFromCamera || CameraSettings.FLASH_MODE.getOrDefault(stack) == FlashMode.REMOTE) {
+        if (firedFromCamera || Exposure.CameraSettings.FLASH_MODE.getOrDefault(stack) == FlashMode.REMOTE) {
             List<FlashStand> nearbyStands = executingPlayer.level().getEntitiesOfClass(
                   FlashStand.class, new AABB(cameraHolder.blockPosition()).inflate(64));
 
@@ -231,12 +236,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return availableShutterSpeeds;
     }
 
-    public List<Attachment<?>> getAttachments() {
+    public List<CameraAttachment<?>> getAttachments() {
         return attachments;
     }
 
-    public Attachment<?> getFilmAttachment() {
-        return Attachment.FILM;
+    public CameraAttachment<?> getFilmAttachment() {
+        return CameraAttachment.FILM;
     }
 
     public @NotNull FilmProperties getFilmProperties(ItemStack stack) {
@@ -247,24 +252,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return filmItem.getFilmProperties(filmStack);
     }
 
-    public SoundEvent getViewfinderOpenSound() {
-        return Exposure.SoundEvents.VIEWFINDER_OPEN.get();
-    }
-
-    public SoundEvent getViewfinderCloseSound() {
-        return Exposure.SoundEvents.VIEWFINDER_CLOSE.get();
-    }
-
-    public SoundEvent getReleaseButtonSound() {
-        return Exposure.SoundEvents.CAMERA_RELEASE_BUTTON_CLICK.get();
-    }
-
     public ResourceLocation getCaptureType(ItemStack stack) {
         return CaptureType.CAMERA;
     }
 
-    public float getSelfieCameraDistance(ItemStack stack) {
-        return (float) Config.Server.SELFIE_CAMERA_DISTANCE.getAsDouble();
+    public float getMaxSelfieCameraDistance(ItemStack stack) {
+        return (float) Config.Server.MAX_SELFIE_CAMERA_DISTANCE.getAsDouble();
     }
 
     public float getYPositionOffset(ItemStack stack) {
@@ -280,12 +273,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public FocalRange getFocalRange(RegistryAccess registryAccess, ItemStack stack) {
-        return Attachment.LENS.map(stack, lensStack -> Lenses.getFocalRangeOrDefault(registryAccess, lensStack))
+        return CameraAttachment.LENS.map(stack, lensStack -> Lenses.getFocalRangeOrDefault(registryAccess, lensStack))
               .orElse(FocalRange.getDefault());
     }
 
     public double getFov(Level level, ItemStack stack) {
-        double zoom = CameraSettings.ZOOM.getOrDefault(stack);
+        double zoom = Exposure.CameraSettings.ZOOM.getOrDefault(stack);
         FocalRange focalRange = getFocalRange(level.registryAccess(), stack);
         return focalRange.fovFromZoom(zoom);
     }
@@ -301,17 +294,19 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         if (isInSelfieMode(stack)) {
             return PointOfView.of(holder)
                   .reverseDirection()
-                  .limitMaxDistance(holder, getSelfieCameraDistance(stack))
-                  .rotateX(-CameraSettings.SELFIE_ROTATION_X.getOrDefault(stack))
-                  .rotateY(-CameraSettings.SELFIE_ROTATION_Y.getOrDefault(stack));
+                  .limitMaxDistance(holder, getMaxSelfieCameraDistance(stack))
+                  .rotateX(-Exposure.CameraSettings.SELFIE_ROTATION_X.getOrDefault(stack))
+                  .rotateY(-Exposure.CameraSettings.SELFIE_ROTATION_Y.getOrDefault(stack));
         } else {
-            return PointOfView.of(holder)
-                  .move(0, getYPositionOffset(stack), 0);
+            PointOfView pov = PointOfView.of(holder);
+            return holder instanceof CameraStand
+                  ? pov
+                  : pov.move(0, getYPositionOffset(stack), 0);
         }
     }
 
     public Optional<Filter> getFilter(RegistryAccess registryAccess, ItemStack stack) {
-        return Attachment.FILTER.map(stack, filter -> Filters.of(registryAccess, filter)).flatMap(Function.identity());
+        return CameraAttachment.FILTER.map(stack, filter -> Filters.of(registryAccess, filter)).flatMap(Function.identity());
     }
 
     public Optional<ResourceLocation> getFilterLocation(RegistryAccess registryAccess, ItemStack stack) {
@@ -319,11 +314,11 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     protected Optional<ColorChannel> getChromaticChannel(ItemStack stack) {
-        return Attachment.FILTER.map(stack, ColorChannel::fromFilterStack).orElse(Optional.empty());
+        return CameraAttachment.FILTER.map(stack, ColorChannel::fromFilterStack).orElse(Optional.empty());
     }
 
     protected Optional<Projection> getProjection(ItemStack stack) {
-        return Attachment.FILTER.map(stack, (filterItem, filterStack) ->
+        return CameraAttachment.FILTER.map(stack, (filterItem, filterStack) ->
                     filterItem instanceof InterplanarProjectorItem projectorItem
                           ? projectorItem.getProjection(filterStack)
                           : Optional.<Projection>empty())
@@ -340,7 +335,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public boolean isInSelfieMode(ItemStack stack) {
-        return CameraSettings.SELFIE_MODE.getOrDefault(stack);
+        return Exposure.CameraSettings.SELFIE_MODE.getOrDefault(stack);
     }
 
     public boolean isViewfinderOpen(ItemStack stack) {
@@ -348,11 +343,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public void setActive(ItemStack stack, boolean active) {
-        if (!active) {
-            stack.remove(Exposure.DataComponents.CAMERA_ACTIVE);
-        } else {
-            stack.set(Exposure.DataComponents.CAMERA_ACTIVE, true);
-        }
+        stack.set(Exposure.DataComponents.CAMERA_ACTIVE, active ? true : null);
     }
 
     public boolean isDisassembled(ItemStack stack) {
@@ -360,11 +351,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public void setDisassembled(ItemStack stack, boolean disassembled) {
-        if (!disassembled) {
-            stack.remove(Exposure.DataComponents.CAMERA_DISASSEMBLED);
-        } else {
-            stack.set(Exposure.DataComponents.CAMERA_DISASSEMBLED, true);
-        }
+        stack.set(Exposure.DataComponents.CAMERA_DISASSEMBLED, disassembled ? true : null);
     }
 
     public long getLastActionTime(ItemStack stack) {
@@ -372,12 +359,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public void setLastActionTime(ItemStack stack, long lastActionTime) {
-        stack.set(Exposure.DataComponents.CAMERA_LAST_ACTION_TIME, lastActionTime);
+        stack.set(Exposure.DataComponents.CAMERA_LAST_ACTION_TIME, lastActionTime >= 0 ? lastActionTime : null);
     }
 
-    public void actionPerformed(ItemStack stack, ViewfinderHolder holder) {
-        setLastActionTime(stack, holder.asHolderEntity().level().getGameTime());
-        holder.asHolderEntity().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+    public void actionPerformed(ItemStack stack, ViewfinderOperator operator) {
+        setLastActionTime(stack, operator.asOperatorEntity().level().getGameTime());
+        operator.asOperatorEntity().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
     }
 
     public void actionPerformed(ItemStack stack, Entity holder) {
@@ -388,18 +375,21 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     public void openViewfinder(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, true);
         setDisassembled(stack, false);
-        Sound.play(holder, getViewfinderOpenSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
+        playSidedSound(holder, stack, viewfinderOpenSound, 1, 1, 0.2f);
+        //TODO: game event?
     }
 
     public void closeViewfinder(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, false);
-        CameraSettings.SELFIE_MODE.set(stack, false);
-        Sound.play(holder, getViewfinderCloseSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
+        Exposure.CameraSettings.SELFIE_MODE.set(stack, false);
+        playSidedSound(holder, stack, viewfinderCloseSound, 1, 1, 0.2f);
+        //TODO: game event?
     }
 
     public int calculateCooldownAfterShot(ItemStack stack, CaptureParameters captureParameters) {
         if (captureParameters.projection().isPresent()) return PROJECT_COOLDOWN;
-        if (captureParameters.flash().wasUsed()) return getFlash().getCooldown();
+        //Ticks
+        if (captureParameters.flash().wasUsed()) return getFlash().cooldown;
         return BASE_COOLDOWN;
     }
 
@@ -407,7 +397,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     @Override
     public boolean canApplyCarried(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
-        for (Attachment<?> attachment : getAttachments()) {
+        for (CameraAttachment<?> attachment : getAttachments()) {
             if (attachment.matches(carried) && (attachment.isEmpty(slot.getItem()) || carried.getCount() == 1)) {
                 return true;
             }
@@ -423,7 +413,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> components, TooltipFlag tooltipFlag) {
         if (Config.Client.CAMERA_SHOW_FILM_FRAMES_IN_TOOLTIP.get()) {
-            Attachment.FILM.ifPresent(stack, (filmItem, filmStack) -> {
+            CameraAttachment.FILM.ifPresent(stack, (filmItem, filmStack) -> {
                 int exposed = filmItem.getStoredFramesCount(filmStack);
                 int max = filmItem.getMaxFrameCount(filmStack);
                 components.add(Component.translatable("item.exposure.camera.tooltip.film_roll_frames", exposed, max));
@@ -451,7 +441,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         if (action != ClickAction.SECONDARY) return false;
 
         if (getShutter().isOpen(stack)) {
-            player.playSound(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), 0.9f, 1f);
+            player.playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f); // TODO: sound
             player.displayClientMessage(Component.translatable("item.exposure.camera.camera_attachments.fail.shutter_open")
                   .withStyle(ChatFormatting.RED), true);
             return true;
@@ -468,7 +458,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     protected InteractionResult hotswap(CameraHolder holder, ItemStack stack, ItemStack otherStack, SlotAccess access) {
-        for (Attachment<?> attachment : getAttachments()) {
+        for (CameraAttachment<?> attachment : getAttachments()) {
             StoredItemStack storedStack = attachment.get(stack);
             int maxCount = attachment.maxCount().get();
 
@@ -487,7 +477,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
                 if (storedStack.isEmpty() || ItemStack.isSameItemSameComponents(storedStack.getForReading(), otherStack)) {
                     int availableCount = Math.max(0, maxCount - storedStack.getForReading().getCount());
                     if (availableCount == 0) {
-                        holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), 0.9f, 1f);
+                        holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f);
                         return InteractionResult.FAIL; // No space
                     }
 
@@ -502,7 +492,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
                 // Swap
 
                 if (otherStack.getCount() > maxCount) {
-                    holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(), 0.9f, 1f);
+                    holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f);
                     return InteractionResult.FAIL; // Cannot swap when holding more than can be inserted
                 }
 
@@ -566,7 +556,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         }
 
         setDisassembled(stack, true);
-        Sound.play(player, Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), SoundSource.PLAYERS, 0.9f, 0.9f, 0.2f);
+        Sound.play(player, Exposure.SoundEvents.CAMERA_DISASSEMBLED.get(), SoundSource.PLAYERS, 0.9f, 0.9f, 0.2f);
 
         return InteractionResultHolder.success(stack);
     }
@@ -585,7 +575,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
               && (!(operator.getExposureViewfinder() instanceof CameraControlledViewfinderInHand viewfinderInHand)
               || !viewfinderInHand.getCameraId().equals(getOrCreateId(stack)))) {
             setActive(stack, false);
-            CameraSettings.SELFIE_MODE.set(stack, false);
+            Exposure.CameraSettings.SELFIE_MODE.set(stack, false);
         }
     }
 
@@ -595,11 +585,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
         boolean shutterStateChanged = getShutter().tick(holder, serverLevel, stack);
         boolean timerChanged = getTimer().tick(holder, serverLevel, stack);
-
-        if (Config.Server.TIMER_ATTRACTS_MOB_ATTENTION.get()
-              && (getTimer().isTicking(holder, stack) || getTimer().getTicksSinceLastRelease(holder, stack) < 10)) {
-            grabAttentionOfNearbyMobs(holder, stack);
-        }
 
         boolean projectionChanged = CameraInstances.getOptional(stack).map(instance -> {
             CameraInstance.ProjectionState state = instance.getProjectionState(level);
@@ -618,37 +603,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         }
 
         return shutterStateChanged || timerChanged || projectionChanged;
-    }
-
-    protected void grabAttentionOfNearbyMobs(CameraHolder holder, ItemStack stack) {
-        Entity holderEntity = holder.asHolderEntity();
-        Vec3 pos = isInSelfieMode(stack)
-              ? holderEntity.getEyePosition().add(holderEntity.getLookAngle().scale(Config.Server.SELFIE_CAMERA_DISTANCE.get()))
-              : holderEntity.getEyePosition();
-
-        holderEntity.level().getEntities(holderEntity, new AABB(holderEntity.blockPosition())
-                    .inflate(Config.Server.TIMER_ATTENTION_RADIUS.get()))
-              .stream()
-              .filter(entity -> entity instanceof Mob)
-              .map(entity -> ((Mob) entity))
-              .filter(mob -> canGrabAttentionOf(holder, mob))
-              .forEach(mob -> {
-                  // Each entity has slightly different delay until looking
-                  long startLookingTick = getTimer().getStartTick(stack) + (mob.getId() % 15);
-                  if (mob.level().getGameTime() > startLookingTick) {
-                      mob.lookAt(EntityAnchorArgument.Anchor.EYES, pos);
-                  }
-              });
-    }
-
-    protected boolean canGrabAttentionOf(CameraHolder holder, Mob mob) {
-        return mob.isAlive()
-              && !mob.isDeadOrDying()
-              && !mob.isSleeping()
-              && !mob.getType().is(Exposure.Tags.Entities.IGNORES_CAMERA)
-              && (mob.getTarget() == null || mob.getTarget().equals(holder))
-              && !mob.hasEffect(MobEffects.BLINDNESS)
-              && mob.hasLineOfSight(holder.asHolderEntity());
     }
 
     @Override
@@ -680,7 +634,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return !isOnCooldown(holder, stack)
               && !getTimer().isTicking(holder, stack)
               && !getShutter().isOpen(stack)
-              && Attachment.FILM.map(stack, FilmRollItem::canAddFrame).orElse(false)
+              && CameraAttachment.FILM.map(stack, FilmRollItem::canAddFrame).orElse(false) // TODO: move to a method so that Instant Camera could override it
               && CameraInstances.canReleaseShutter(CameraId.ofStack(stack));
     }
 
@@ -710,16 +664,17 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         Entity entity = holder.asHolderEntity();
         Level level = entity.level();
 
-        Sound.playSided(entity, getReleaseButtonSound(), entity.getSoundSource(), 0.3f, 1f, 0.1f);
+        playSidedSound(entity, stack, releaseButtonSound, 1f, 1f, 0.1f);
 
         if (level.isClientSide || !canTakePhoto(holder, stack)) {
             return InteractionResultHolder.consume(stack);
         }
 
+        //TODO: rewrite. it's hard to understand what it's actually doing
         if (getTimer().getEndTick(stack) != level.getGameTime()) {
-            SelfTimer selfTimer = CameraSettings.SELF_TIMER.getOrDefault(stack);
+            SelfTimer selfTimer = Exposure.CameraSettings.SELF_TIMER.getOrDefault(stack);
             if (selfTimer != SelfTimer.OFF) {
-                getTimer().set(holder, stack, selfTimer.getTicks());
+                getTimer().start(holder, stack, selfTimer.getTicks());
                 return InteractionResultHolder.consume(stack);
             }
         }
@@ -737,7 +692,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         ServerLevel level = executingPlayer.serverLevel();
         Entity holderEntity = holder.asHolderEntity();
 
-        ShutterSpeed shutterSpeed = CameraSettings.SHUTTER_SPEED.getOrDefault(stack);
+        ShutterSpeed shutterSpeed = Exposure.CameraSettings.SHUTTER_SPEED.getOrDefault(stack);
 
         getShutter().open(holder, level, stack, shutterSpeed);
 
@@ -759,14 +714,14 @@ public class CameraItem extends Item implements ApplicationTargetItem {
               .setChromaticChannel(getChromaticChannel(stack))
               .setFilmProperties(getFilmProperties(stack))
               .setFlashResult(flashResult)
-              .extraData(CaptureParameters.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrDefault(stack))
+              .extraData(CaptureParameters.SHUTTER_SPEED, Exposure.CameraSettings.SHUTTER_SPEED.getOrDefault(stack))
               .extraData(CaptureParameters.LIGHT_LEVEL, lightLevel)
               .build();
 
         if (shutterSpeed.shouldCauseTickingSound() || captureParameters.projection().isPresent()) {
             int duration = Math.max(shutterSpeed.getDurationTicks(), captureParameters.projection()
                   .map(l -> Config.Server.PROJECT_TIMEOUT_TICKS.get()).orElse(0));
-            Sound.playShutterTicking(holderEntity, cameraId, duration);
+            Sound.playShutterTicking(holderEntity, cameraId, duration, isMuffled(stack));
         }
 
         CameraInstances.createOrUpdate(cameraId, instance -> {
@@ -781,31 +736,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
         ExposureServer.exposureRepository().expect(executingPlayer, exposureId);
         Packets.sendToClient(new ClientboundCaptureStartPacket(getCaptureType(stack), captureParameters), executingPlayer);
-    }
-
-    protected void onShutterOpen(CameraHolder holder, ServerLevel serverLevel, ItemStack stack) {
-        // This makes the shutter in viewfinder overlay appear properly
-        Packets.sendToAllClients(new ClientboundShutterOpenedPacket(getOrCreateId(stack)));
-    }
-
-    protected void onShutterClosed(CameraHolder holder, ServerLevel serverLevel, ItemStack stack) {
-        if (holder instanceof Player player) {
-            int cooldown = CameraInstances.getOptional(stack).map(CameraInstance::getDeferredCooldown).orElse(BASE_COOLDOWN);
-            player.getCooldowns().addCooldown(this, cooldown);
-        } else if (holder instanceof CameraStand stand) {
-            int cooldown = CameraInstances.getOptional(stack).map(CameraInstance::getDeferredCooldown).orElse(BASE_COOLDOWN);
-            stand.startCooldown(cooldown);
-        }
-
-        Attachment.FILM.ifPresent(stack, (filmItem, filmStack) -> {
-            SoundEvent sound = filmItem.isFull(filmStack)
-                  ? Exposure.SoundEvents.FILM_ADVANCE_LAST.get()
-                  : Exposure.SoundEvents.FILM_ADVANCE.get();
-
-            float fullness = filmItem.getFullness(filmStack);
-            String id = holder.asHolderEntity().getId() + getOrCreateId(stack).uuid().toString();
-            Sound.playUnique(id, holder.asHolderEntity(), sound, SoundSource.PLAYERS, 1f, 0.85f + 0.2f * fullness);
-        });
     }
 
     // --
@@ -835,7 +765,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
                     .map(entity -> EntityInFrame.of(holder.asHolderEntity(), entity, data ->
                           PlatformHelper.postModifyEntityInFrameExtraDataEvent(holder, stack, entity, data)))
                     .toList())
-              .addExtraData(Frame.SHUTTER_SPEED, CameraSettings.SHUTTER_SPEED.getOrDefault(stack))
+              .addExtraData(Frame.SHUTTER_SPEED, Exposure.CameraSettings.SHUTTER_SPEED.getOrDefault(stack))
               .addExtraData(Frame.TIMESTAMP, UnixTimestamp.Seconds.now())
               .updateExtraData(data -> addFrameExtraData(holder, level, stack, captureParameters, positionsInFrame, entitiesInFrame, data))
               .toImmutable();
@@ -861,7 +791,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
             data.put(Frame.ON_STAND, true);
         }
 
-        double zoom = CameraSettings.ZOOM.getOrDefault(camera);
+        double zoom = Exposure.CameraSettings.ZOOM.getOrDefault(camera);
         FocalRange focalRange = getFocalRange(level.registryAccess(), camera);
         int focalLength = (int) focalRange.focalLengthFromZoom(zoom);
         data.put(Frame.FOCAL_LENGTH, focalLength);
@@ -947,10 +877,10 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public void addFrameToFilm(ItemStack stack, Frame frame) {
-        Attachment.FILM.ifPresentOrElse(stack, (filmItem, filmStack) -> {
+        CameraAttachment.FILM.ifPresentOrElse(stack, (filmItem, filmStack) -> {
             ItemStack updatedFilmStack = filmStack.copy();
             filmItem.addFrame(updatedFilmStack, frame);
-            Attachment.FILM.set(stack, updatedFilmStack);
+            CameraAttachment.FILM.set(stack, updatedFilmStack);
         }, () -> Exposure.LOGGER.error("Cannot add frame: no film attachment is present."));
     }
 
@@ -986,7 +916,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     public void handleProjectionResult(ServerLevel level, CameraHolder holder, ItemStack stack,
                                        CameraInstance.ProjectionState projectionState, Optional<TranslatableError> error) {
-        StoredItemStack filter = Attachment.FILTER.get(stack);
+        StoredItemStack filter = CameraAttachment.FILTER.get(stack);
         if (filter.isEmpty()) return;
         if (!(filter.getItem() instanceof InterplanarProjectorItem interplanarProjector)) return;
         if (!interplanarProjector.isConsumable(filter.getForReading())) return;
@@ -996,8 +926,8 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         if (projectionState == CameraInstance.ProjectionState.FAILED || projectionState == CameraInstance.ProjectionState.TIMED_OUT) {
             ItemStack filterStack = filter.getCopy().transmuteCopy(Exposure.Items.BROKEN_INTERPLANAR_PROJECTOR.get());
             error.ifPresent(err -> filterStack.set(Exposure.DataComponents.INTERPLANAR_PROJECTOR_ERROR_CODE, err.code()));
-            Attachment.FILTER.set(stack, filterStack);
-            Sound.play(entity, Exposure.SoundEvents.BSOD.get());
+            CameraAttachment.FILTER.set(stack, filterStack);
+            Sound.play(entity, Exposure.SoundEvents.INTERPLANAR_PROJECTOR_BSOD.get());
             if (getShutter().isOpen(stack)) {
                 getShutter().close(holder, level, stack);
             }
@@ -1006,18 +936,33 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
         ItemStack filterStack = filter.getCopy();
         filterStack.shrink(1);
-        Attachment.FILTER.set(stack, filterStack);
+        CameraAttachment.FILTER.set(stack, filterStack);
 
         if (projectionState == CameraInstance.ProjectionState.SUCCESSFUL) {
             if (holder.getPlayerAwardedForExposure() instanceof ServerPlayer awardedPlayer) {
                 Exposure.CriteriaTriggers.SUCCESSFULLY_PROJECT_IMAGE.get().trigger(awardedPlayer);
             }
-            Sound.play(entity, Exposure.SoundEvents.INTERPLANAR_PROJECT.get(), entity.getSoundSource(), 0.8f, 1.1f);
+            Sound.play(entity, Exposure.SoundEvents.INTERPLANAR_PROJECTOR_PROJECT.get(), entity.getSoundSource(), 0.8f, 1.1f);
             for (int i = 0; i < 16; i++) {
                 level.sendParticles(ParticleTypes.PORTAL, entity.getX(), entity.getY() + 1.2, entity.getZ(), 2,
                       entity.getRandom().nextGaussian() * 0.3, entity.getRandom().nextGaussian() * 0.3, entity.getRandom().nextGaussian() * 0.3, 0.01);
             }
         }
+    }
+
+    public void playServerSound(Entity holderEntity, ItemStack stack, CameraSound sound, float volume, float pitch, float pitchVariability) {
+        boolean muffled = isMuffled(stack);
+        Sound.play(holderEntity, sound.get(muffled), holderEntity.getSoundSource(), volume, pitch, pitchVariability);
+    }
+
+    public void playSidedSound(Entity holderEntity, ItemStack stack, CameraSound sound, float volume, float pitch, float pitchVariability) {
+        boolean muffled = isMuffled(stack);
+        Sound.playSided(holderEntity, sound.get(muffled), holderEntity.getSoundSource(), volume, pitch, pitchVariability);
+    }
+
+    public void playUniqueServerSound(String id, Entity holderEntity, ItemStack stack, CameraSound sound, float volume, float pitch, float pitchVariability) {
+        boolean muffled = isMuffled(stack);
+        Sound.playUnique(id, holderEntity, sound.get(muffled), holderEntity.getSoundSource(), volume, pitch, pitchVariability);
     }
 
     // -- Util
@@ -1052,11 +997,11 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     // --
 
-    public static int getGlassTintColor(ItemStack stack, int tintIndex) {
+    public static int getTintColor(ItemStack stack, int tintIndex) {
         if (tintIndex == 1) {
             boolean shutterOpen = stack.getItem() instanceof CameraItem cameraItem && cameraItem.getShutter().isOpen(stack);
 
-            StoredItemStack filter = Attachment.FILTER.get(stack);
+            StoredItemStack filter = CameraAttachment.FILTER.get(stack);
             if (filter.isEmpty()) return shutterOpen ? 0xFF333333 : -1;
             if (filter.getForReading().getItem() instanceof BlockItem item && item.getBlock() instanceof StainedGlassPaneBlock pane) {
                 return shutterOpen
