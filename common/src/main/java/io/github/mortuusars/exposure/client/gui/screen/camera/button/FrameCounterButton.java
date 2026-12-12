@@ -1,8 +1,8 @@
 package io.github.mortuusars.exposure.client.gui.screen.camera.button;
 
 import io.github.mortuusars.exposure.client.viewfinder.camera.CameraViewfinderInterface;
-import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
 import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
+import io.github.mortuusars.exposure.world.item.component.ImmutableItemStack;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -35,8 +35,8 @@ public class FrameCounterButton extends ImageButton {
         MutableComponent tooltipComponent = Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip");
         if (!CameraAttachment.FILM.isPresent(viewfinderInterface.getCamera())) {
             tooltipComponent.append(CommonComponents.NEW_LINE)
-                    .append(Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip.no_film")
-                            .withStyle(Style.EMPTY.withColor(0xdd6357)));
+                  .append(Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip.no_film")
+                        .withStyle(Style.EMPTY.withColor(0xdd6357)));
         }
         setTooltip(Tooltip.create(tooltipComponent));
 
@@ -54,14 +54,13 @@ public class FrameCounterButton extends ImageButton {
 
     protected String createText() {
         ItemStack camera = viewfinderInterface.getCamera();
-        StoredItemStack film = CameraAttachment.FILM.get(camera);
 
-        if (film.isEmpty() || !(film.getForReading().getItem() instanceof FilmRollItem filmItem)) {
-            return "-";
-        }
-
-        int exposedFrames = filmItem.getStoredFrames(film.getForReading()).size();
-        int totalFrames = filmItem.getMaxFrameCount(film.getForReading());
-        return exposedFrames + "/" + totalFrames;
+        return CameraAttachment.FILM
+              .map(camera, (filmItem, filmStack) -> {
+                  int exposedFrames = filmItem.getStoredFrames(filmStack).size();
+                  int totalFrames = filmItem.getMaxFrameCount(filmStack);
+                  return exposedFrames + "/" + totalFrames;
+              })
+              .orElse("-");
     }
 }

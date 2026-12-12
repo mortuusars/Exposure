@@ -52,7 +52,7 @@ public record CaptureParameters(String id,
             ResourceLocation.CODEC.optionalFieldOf("filter").forGetter(CaptureParameters::filter),
             Projection.CODEC.optionalFieldOf("projection").forGetter(CaptureParameters::projection),
             ColorChannel.CODEC.optionalFieldOf("single_channel").forGetter(CaptureParameters::singleChannel),
-            FilmProperties.CODEC.optionalFieldOf("film", FilmProperties.EMPTY).forGetter(CaptureParameters::filmProperties),
+            FilmProperties.CODEC.optionalFieldOf("film", FilmProperties.DEFAULT).forGetter(CaptureParameters::filmProperties),
             FlashResult.CODEC.optionalFieldOf("flash", FlashResult.NOT_USED).forGetter(CaptureParameters::flash),
             ExtraData.CODEC.optionalFieldOf("extra_data", ExtraData.EMPTY).forGetter(CaptureParameters::extraData)
     ).apply(instance, CaptureParameters::new));
@@ -113,7 +113,7 @@ public record CaptureParameters(String id,
         private @Nullable ResourceLocation filter = null;
         private @Nullable Projection projection;
         private @Nullable ColorChannel chromaticChannel;
-        private FilmProperties filmProperties = FilmProperties.EMPTY;
+        private FilmProperties filmProperties = FilmProperties.DEFAULT;
         private FlashResult flashResult = FlashResult.NOT_USED;
         private final ExtraData extraData = new ExtraData();
 

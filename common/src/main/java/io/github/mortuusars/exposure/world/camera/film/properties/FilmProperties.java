@@ -36,7 +36,7 @@ public record FilmProperties(ExposureType type,
             ExtraCodecs.intRange(0, 2048).optionalFieldOf("frame_size").forGetter(FilmProperties::size),
             ResourceKey.codec(Exposure.Registries.COLOR_PALETTE).optionalFieldOf("color_palette", ColorPalettes.DEFAULT).forGetter(FilmProperties::colorPalette),
             DitherMode.CODEC.optionalFieldOf("dither_mode", DitherMode.DITHERED).forGetter(FilmProperties::ditherMode),
-            FilmStyle.CODEC.optionalFieldOf("style", FilmStyle.EMPTY).forGetter(FilmProperties::style)
+            FilmStyle.CODEC.optionalFieldOf("style", FilmStyle.DEFAULT).forGetter(FilmProperties::style)
     ).apply(instance, FilmProperties::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FilmProperties> STREAM_CODEC = new StreamCodec<>() {
@@ -58,12 +58,12 @@ public record FilmProperties(ExposureType type,
         }
     };
 
-    public static final FilmProperties EMPTY = new FilmProperties(
+    public static final FilmProperties DEFAULT = new FilmProperties(
             ExposureType.COLOR,
             Optional.empty(),
             ColorPalettes.DEFAULT,
             DitherMode.DITHERED,
-            FilmStyle.EMPTY);
+            FilmStyle.DEFAULT);
 
     public FilmProperties withType(ExposureType type) {
         return new FilmProperties(type, size, colorPalette, ditherMode, style);

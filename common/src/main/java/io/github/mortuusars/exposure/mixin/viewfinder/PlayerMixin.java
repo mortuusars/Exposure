@@ -64,7 +64,6 @@ public abstract class PlayerMixin extends LivingEntity implements ViewfinderOper
         exposure$controlledViewfinder = viewfinder;
         viewfinder.open();
         if (!level().isClientSide()) {
-            Exposure.LOGGER.error(this.toString());
             Packets.sendToAllClients(viewfinder.createClientboundPacket());
         }
         Exposure.LOGGER.debug("{}: {} opened", level().isClientSide() ? "Client" : "Server", viewfinder);

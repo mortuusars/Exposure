@@ -22,7 +22,7 @@ public interface SensitiveFilmItem extends FilmItem {
     }
 
     default @NotNull FilmStyle getFilmStyle(ItemStack stack) {
-        return stack.getOrDefault(Exposure.DataComponents.FILM_STYLE, FilmStyle.EMPTY);
+        return stack.getOrDefault(Exposure.DataComponents.FILM_STYLE, FilmStyle.DEFAULT);
     }
 
     default ResourceKey<ColorPalette> getColorPalette(ItemStack stack) {

@@ -55,7 +55,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
 
     protected @NotNull SimpleContainer createAttachmentsContainer() {
         ItemStack[] attachmentItems = attachments.stream()
-                .map(attachment -> attachment.get(getCamera().getStack()).getCopy())
+                .map(attachment -> attachment.get(getCamera().getStack()).get())
                 .toArray(ItemStack[]::new);
 
         SimpleContainer container = new SimpleContainer(attachmentItems) {
@@ -97,7 +97,7 @@ public abstract class AbstractCameraAttachmentsMenu extends AbstractContainerMen
             CameraAttachment<?> attachmentType = attachments.get(index);
             Vector2i pos = slotPositions.get(attachmentType);
             addSlot(new FilteredSlot(container, index, pos.x(), pos.y(), 1,
-                    this::onItemInSlotChanged, attachmentType.itemPredicate()));
+                    this::onItemInSlotChanged, attachmentType.validItems()));
         }
     }
 

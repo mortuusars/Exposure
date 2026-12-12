@@ -9,7 +9,7 @@ import io.github.mortuusars.exposure.world.item.BrokenInterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
-import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
+import io.github.mortuusars.exposure.world.item.component.ImmutableItemStack;
 import io.github.mortuusars.mortaar.client.Minecrft;
 import io.github.mortuusars.mortaar.client.resource.ColorScheme;
 import net.minecraft.SharedConstants;
@@ -51,10 +51,10 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
     public void renderOpening(GuiGraphics graphics, DeltaTracker deltaTracker) {
         boolean drawGuide = true;
 
-        StoredItemStack filter = CameraAttachment.FILTER.get(getInterface().getCamera());
-        if (filter.getForReading().getItem() instanceof BrokenInterplanarProjectorItem brokenProjectorItem) {
+        ImmutableItemStack filter = CameraAttachment.FILTER.get(getInterface().getCamera());
+        if (filter.get().getItem() instanceof BrokenInterplanarProjectorItem brokenProjectorItem) {
             drawGuide = false;
-            String errorCode = brokenProjectorItem.getErrorCode(filter.getForReading());
+            String errorCode = brokenProjectorItem.getErrorCode(filter.get());
             renderBSOD(graphics, deltaTracker, errorCode);
         }
 
@@ -137,16 +137,18 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
     }
 
     protected void renderStatusIcons(GuiGraphics graphics, DeltaTracker deltaTracker, ItemStack stack) {
-        ItemStack filmStack = CameraAttachment.FILM.get(stack).getForReading();
+        ItemStack filmStack = CameraAttachment.FILM.get(stack).get();
 
         if (filmStack.isEmpty()
-              || !(filmStack.getItem() instanceof FilmRollItem filmRollItem)
-              || !filmRollItem.canAddFrame(filmStack)) {
+              || !(filmStack.getItem() instanceof FilmRollItem filmItem)
+              || !filmItem.canAddFrame(filmStack)) {
             renderNoFilmIcon(graphics, deltaTracker);
             return;
         }
 
-        renderRemainingFramesIcon(graphics, deltaTracker, filmRollItem, filmStack);
+        int maxFrames = filmItem.getMaxFrameCount(filmStack);
+        int exposedFrames = filmItem.getStoredFramesCount(filmStack);
+        renderRemainingFramesIcon(graphics, deltaTracker, maxFrames, exposedFrames);
     }
 
     protected void renderNoFilmIcon(GuiGraphics graphics, DeltaTracker deltaTracker) {
@@ -155,9 +157,7 @@ public class CameraViewfinderOverlay extends ViewfinderOverlay {
         graphics.blit(NO_FILM_ICON_TEXTURE, x, y, 23, 18, 0, 0, 23, 18, 23, 18);
     }
 
-    protected void renderRemainingFramesIcon(GuiGraphics graphics, DeltaTracker deltaTracker, FilmRollItem filmRollItem, ItemStack filmStack) {
-        int maxFrames = filmRollItem.getMaxFrameCount(filmStack);
-        int exposedFrames = filmRollItem.getStoredFramesCount(filmStack);
+    protected void renderRemainingFramesIcon(GuiGraphics graphics, DeltaTracker deltaTracker, int maxFrames, int exposedFrames) {
         int remainingFrames = Math.max(0, maxFrames - exposedFrames);
         if (maxFrames > 5 && remainingFrames <= 3) {
             RenderSystem.setShaderTexture(0, REMAINING_FRAMES_ICON_TEXTURE);

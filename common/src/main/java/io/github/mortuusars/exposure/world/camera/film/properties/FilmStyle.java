@@ -56,7 +56,7 @@ public record FilmStyle(Float sensitivity,
         }
     };
 
-    public static final FilmStyle EMPTY = new FilmStyle(
+    public static final FilmStyle DEFAULT = new FilmStyle(
             0f,
             0f,
             Levels.EMPTY,
@@ -65,7 +65,7 @@ public record FilmStyle(Float sensitivity,
             0f);
 
     public static FilmStyle create() {
-        return EMPTY;
+        return DEFAULT;
     }
 
     public FilmStyle withSensitivity(@Nullable Float sensitivity) {

@@ -23,7 +23,7 @@ import io.github.mortuusars.exposure.world.entity.stand.CameraStand;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.SensitiveFilmItem;
-import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
+import io.github.mortuusars.exposure.world.item.component.ImmutableItemStack;
 import io.github.mortuusars.exposure.world.inventory.CameraInHandAttachmentsMenu;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCaptureStartPacket;
@@ -240,16 +240,8 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return attachments;
     }
 
-    public CameraAttachment<?> getFilmAttachment() {
-        return CameraAttachment.FILM;
-    }
-
     public @NotNull FilmProperties getFilmProperties(ItemStack stack) {
-        ItemStack filmStack = getFilmAttachment().get(stack).getForReading();
-        if (!(filmStack.getItem() instanceof SensitiveFilmItem filmItem)) {
-            throw new IllegalStateException("Cannot take a photo without SensitiveFilmItem in the camera. stack: " + stack);
-        }
-        return filmItem.getFilmProperties(filmStack);
+        return CameraAttachment.FILM.mapOrElse(stack, SensitiveFilmItem::getFilmProperties, FilmProperties.DEFAULT);
     }
 
     public ResourceLocation getCaptureType(ItemStack stack) {
@@ -273,8 +265,9 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public FocalRange getFocalRange(RegistryAccess registryAccess, ItemStack stack) {
-        return CameraAttachment.LENS.map(stack, lensStack -> Lenses.getFocalRangeOrDefault(registryAccess, lensStack))
-              .orElse(FocalRange.getDefault());
+        return CameraAttachment.LENS
+              .map(stack, lensStack -> Lenses.getFocalRangeOrDefault(registryAccess, lensStack))
+              .orElseGet(FocalRange::getDefault);
     }
 
     public double getFov(Level level, ItemStack stack) {
@@ -398,7 +391,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     @Override
     public boolean canApplyCarried(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
         for (CameraAttachment<?> attachment : getAttachments()) {
-            if (attachment.matches(carried) && (attachment.isEmpty(slot.getItem()) || carried.getCount() == 1)) {
+            if (attachment.accepts(carried) && (attachment.isEmpty(slot.getItem()) || carried.getCount() == 1)) {
                 return true;
             }
         }
@@ -459,30 +452,30 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     protected InteractionResult hotswap(CameraHolder holder, ItemStack stack, ItemStack otherStack, SlotAccess access) {
         for (CameraAttachment<?> attachment : getAttachments()) {
-            StoredItemStack storedStack = attachment.get(stack);
+            ImmutableItemStack storedStack = attachment.get(stack);
             int maxCount = attachment.maxCount().get();
 
             // Remove
             if (otherStack.isEmpty()) {
                 if (storedStack.isEmpty()) continue;
 
-                access.set(storedStack.getCopy());
+                access.set(storedStack.get());
                 attachment.set(stack, ItemStack.EMPTY);
                 attachment.playRemoveSoundSided(holder.asHolderEntity());
                 return InteractionResult.SUCCESS;
             }
 
-            if (attachment.matches(otherStack)) {
+            if (attachment.accepts(otherStack)) {
                 // Insertion
-                if (storedStack.isEmpty() || ItemStack.isSameItemSameComponents(storedStack.getForReading(), otherStack)) {
-                    int availableCount = Math.max(0, maxCount - storedStack.getForReading().getCount());
+                if (storedStack.isEmpty() || ItemStack.isSameItemSameComponents(storedStack.get(), otherStack)) {
+                    int availableCount = Math.max(0, maxCount - storedStack.get().getCount());
                     if (availableCount == 0) {
                         holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f);
                         return InteractionResult.FAIL; // No space
                     }
 
                     ItemStack insertedStack = otherStack.split(availableCount);
-                    insertedStack.setCount(insertedStack.getCount() + storedStack.getForReading().getCount());
+                    insertedStack.setCount(insertedStack.getCount() + storedStack.get().getCount());
                     attachment.set(stack, insertedStack);
                     access.set(otherStack);
                     attachment.playInsertSoundSided(holder.asHolderEntity());
@@ -496,7 +489,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
                     return InteractionResult.FAIL; // Cannot swap when holding more than can be inserted
                 }
 
-                ItemStack returnedStack = storedStack.getCopy();
+                ItemStack returnedStack = storedStack.get();
                 attachment.set(stack, otherStack);
                 access.set(returnedStack);
                 attachment.playInsertSoundSided(holder.asHolderEntity());
@@ -877,11 +870,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public void addFrameToFilm(ItemStack stack, Frame frame) {
-        CameraAttachment.FILM.ifPresentOrElse(stack, (filmItem, filmStack) -> {
-            ItemStack updatedFilmStack = filmStack.copy();
-            filmItem.addFrame(updatedFilmStack, frame);
-            CameraAttachment.FILM.set(stack, updatedFilmStack);
-        }, () -> Exposure.LOGGER.error("Cannot add frame: no film attachment is present."));
+        CameraAttachment.FILM.updateOrElse(stack,
+              (filmItem, filmStack) -> {
+                  filmItem.addFrame(filmStack, frame);
+                  return filmStack;
+              },
+              () -> Exposure.LOGGER.error("Cannot add frame: no film attachment is present."));
     }
 
     public void onFrameAdded(CameraHolder holder, ServerLevel level, ItemStack stack, Frame frame,
@@ -916,15 +910,15 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     public void handleProjectionResult(ServerLevel level, CameraHolder holder, ItemStack stack,
                                        CameraInstance.ProjectionState projectionState, Optional<TranslatableError> error) {
-        StoredItemStack filter = CameraAttachment.FILTER.get(stack);
+        ImmutableItemStack filter = CameraAttachment.FILTER.get(stack);
         if (filter.isEmpty()) return;
         if (!(filter.getItem() instanceof InterplanarProjectorItem interplanarProjector)) return;
-        if (!interplanarProjector.isConsumable(filter.getForReading())) return;
+        if (!interplanarProjector.isConsumable(filter.get())) return;
 
         Entity entity = holder.asHolderEntity();
 
         if (projectionState == CameraInstance.ProjectionState.FAILED || projectionState == CameraInstance.ProjectionState.TIMED_OUT) {
-            ItemStack filterStack = filter.getCopy().transmuteCopy(Exposure.Items.BROKEN_INTERPLANAR_PROJECTOR.get());
+            ItemStack filterStack = filter.get().transmuteCopy(Exposure.Items.BROKEN_INTERPLANAR_PROJECTOR.get());
             error.ifPresent(err -> filterStack.set(Exposure.DataComponents.INTERPLANAR_PROJECTOR_ERROR_CODE, err.code()));
             CameraAttachment.FILTER.set(stack, filterStack);
             Sound.play(entity, Exposure.SoundEvents.INTERPLANAR_PROJECTOR_BSOD.get());
@@ -934,7 +928,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
             return;
         }
 
-        ItemStack filterStack = filter.getCopy();
+        ItemStack filterStack = filter.get();
         filterStack.shrink(1);
         CameraAttachment.FILTER.set(stack, filterStack);
 
@@ -1001,16 +995,16 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         if (tintIndex == 1) {
             boolean shutterOpen = stack.getItem() instanceof CameraItem cameraItem && cameraItem.getShutter().isOpen(stack);
 
-            StoredItemStack filter = CameraAttachment.FILTER.get(stack);
+            ItemStack filter = CameraAttachment.FILTER.get(stack).get();
             if (filter.isEmpty()) return shutterOpen ? 0xFF333333 : -1;
-            if (filter.getForReading().getItem() instanceof BlockItem item && item.getBlock() instanceof StainedGlassPaneBlock pane) {
+            if (filter.getItem() instanceof BlockItem item && item.getBlock() instanceof StainedGlassPaneBlock pane) {
                 return shutterOpen
                       ? Color.argb(pane.getColor().getTextureDiffuseColor()).multiply(0.2f).withAlpha(255).getARGB()
                       : pane.getColor().getTextureDiffuseColor();
             }
-            if (filter.getForReading().is(Exposure.Items.INTERPLANAR_PROJECTOR.get()))
+            if (filter.is(Exposure.Items.INTERPLANAR_PROJECTOR.get()))
                 return shutterOpen ? 0xFF051A0F : 0xFF50B27E;
-            if (filter.getForReading().is(Exposure.Items.BROKEN_INTERPLANAR_PROJECTOR.get()))
+            if (filter.is(Exposure.Items.BROKEN_INTERPLANAR_PROJECTOR.get()))
                 return shutterOpen ? 0xFF003D76 : 0xFF54ADFF;
             return -1;
         }

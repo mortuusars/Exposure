@@ -84,7 +84,6 @@ public class FilmRollItem extends Item implements SensitiveFilmItem {
             list.add(Component.translatable("item.exposure.film_roll.tooltip.renaming"));
         }
 
-        //noinspection ConstantValue
         if (exposedFrames > 0) {
             if (!Platform.isModLoaded("jei") && Config.Client.RECIPE_TOOLTIPS_WITHOUT_JEI.get()) {
                 ClientGUI.addFilmRollDevelopingTooltip(stack, context, list, tooltipFlag);

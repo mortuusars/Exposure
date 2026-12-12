@@ -32,10 +32,10 @@ public record CameraPredicate(Optional<ItemPredicate> camera,
         if (!(cameraStack.getItem() instanceof CameraItem)) return false;
 
         return (camera.isEmpty() || camera.get().test(cameraStack))
-                && (film.isEmpty() || film.get().test(CameraAttachment.FILM.get(cameraStack).getForReading()))
-                && (flash.isEmpty() || flash.get().test(CameraAttachment.FLASH.get(cameraStack).getForReading()))
-                && (lens.isEmpty() || lens.get().test(CameraAttachment.LENS.get(cameraStack).getForReading()))
-                && (filter.isEmpty() || filter.get().test(CameraAttachment.FILTER.get(cameraStack).getForReading()))
+                && (film.isEmpty() || film.get().test(CameraAttachment.FILM.get(cameraStack).get()))
+                && (flash.isEmpty() || flash.get().test(CameraAttachment.FLASH.get(cameraStack).get()))
+                && (lens.isEmpty() || lens.get().test(CameraAttachment.LENS.get(cameraStack).get()))
+                && (filter.isEmpty() || filter.get().test(CameraAttachment.FILTER.get(cameraStack).get()))
                 && (location.isEmpty() || location.get().matches(level, cameraLocation.x, cameraLocation.y, cameraLocation.z));
     }
 }

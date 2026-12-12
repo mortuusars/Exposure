@@ -31,10 +31,10 @@ public class CameraClientTooltip implements ClientTooltipComponent {
 
     public CameraClientTooltip(CameraTooltip tooltip) {
         cameraStack = tooltip.stack();
-        filmStack = CameraAttachment.FILM.get(tooltip.stack()).getForReading();
-        flashStack = CameraAttachment.FLASH.get(tooltip.stack()).getForReading();
-        lensStack = CameraAttachment.LENS.get(tooltip.stack()).getForReading();
-        filterStack = CameraAttachment.FILTER.get(tooltip.stack()).getForReading();
+        filmStack = CameraAttachment.FILM.get(tooltip.stack()).get();
+        flashStack = CameraAttachment.FLASH.get(tooltip.stack()).get();
+        lensStack = CameraAttachment.LENS.get(tooltip.stack()).get();
+        filterStack = CameraAttachment.FILTER.get(tooltip.stack()).get();
 
         rightSideItems = Stream.of(flashStack, lensStack, filterStack)
               .filter(stack -> !stack.isEmpty())

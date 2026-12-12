@@ -34,7 +34,7 @@ import io.github.mortuusars.exposure.world.inventory.*;
 import io.github.mortuusars.exposure.world.item.*;
 import io.github.mortuusars.exposure.world.item.camera.*;
 import io.github.mortuusars.exposure.world.item.component.StackedPhotographs;
-import io.github.mortuusars.exposure.world.item.component.StoredItemStack;
+import io.github.mortuusars.exposure.world.item.component.ImmutableItemStack;
 import io.github.mortuusars.exposure.world.item.component.album.AlbumContent;
 import io.github.mortuusars.exposure.world.item.component.album.SignedAlbumContent;
 import io.github.mortuusars.exposure.world.item.crafting.recipe.ComponentTransferringRecipe;
@@ -345,20 +345,20 @@ public class Exposure {
 
         // Attachments
 
-        public static final DataComponentType<StoredItemStack> FILM = REGISTRAR.dataComponentType("camera_film",
-              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+        public static final DataComponentType<ImmutableItemStack> FILM = REGISTRAR.dataComponentType("camera_film",
+              arg -> arg.persistent(ImmutableItemStack.CODEC).networkSynchronized(ImmutableItemStack.STREAM_CODEC));
 
-        public static final DataComponentType<StoredItemStack> FLASH = REGISTRAR.dataComponentType("camera_flash",
-              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+        public static final DataComponentType<ImmutableItemStack> FLASH = REGISTRAR.dataComponentType("camera_flash",
+              arg -> arg.persistent(ImmutableItemStack.CODEC).networkSynchronized(ImmutableItemStack.STREAM_CODEC));
 
-        public static final DataComponentType<StoredItemStack> LENS = REGISTRAR.dataComponentType("camera_lens",
-              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+        public static final DataComponentType<ImmutableItemStack> LENS = REGISTRAR.dataComponentType("camera_lens",
+              arg -> arg.persistent(ImmutableItemStack.CODEC).networkSynchronized(ImmutableItemStack.STREAM_CODEC));
 
-        public static final DataComponentType<StoredItemStack> FILTER = REGISTRAR.dataComponentType("camera_filter",
-              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+        public static final DataComponentType<ImmutableItemStack> FILTER = REGISTRAR.dataComponentType("camera_filter",
+              arg -> arg.persistent(ImmutableItemStack.CODEC).networkSynchronized(ImmutableItemStack.STREAM_CODEC));
 
-        public static final DataComponentType<StoredItemStack> MUFFLING = REGISTRAR.dataComponentType("camera_muffling",
-              arg -> arg.persistent(StoredItemStack.CODEC).networkSynchronized(StoredItemStack.STREAM_CODEC));
+        public static final DataComponentType<ImmutableItemStack> MUFFLING = REGISTRAR.dataComponentType("camera_muffling",
+              arg -> arg.persistent(ImmutableItemStack.CODEC).networkSynchronized(ImmutableItemStack.STREAM_CODEC));
 
         // Film
 
