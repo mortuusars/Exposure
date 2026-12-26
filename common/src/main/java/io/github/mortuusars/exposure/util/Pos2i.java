@@ -2,6 +2,7 @@ package io.github.mortuusars.exposure.util;
 
 import java.util.Objects;
 
+@Deprecated
 public class Pos2i {
     public int x, y;
 

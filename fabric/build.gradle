@@ -69,6 +69,20 @@ dependencies {
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }
 
+loom {
+    runs {
+        client {
+            programArgs "--username", "Dev"
+        }
+
+        client2 {
+            inherit client
+            name "Second Client"
+            programArgs "--username", "AnotherDev"
+        }
+    }
+}
+
 shadowJar {
     exclude("architectury.common.json")
     exclude("hotswap-agent.properties")

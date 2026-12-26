@@ -2,6 +2,6 @@
   "predicate": {
     "items": "minecraft:yellow_stained_glass_pane"
   },
-  "attachment_tint": "DECF2A",
+  "attachment_tint": "#DECF2A",
   "shader": "exposure:shaders/post/yellow_tint.json"
 }

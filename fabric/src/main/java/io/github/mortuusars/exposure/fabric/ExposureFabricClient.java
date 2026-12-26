@@ -3,6 +3,7 @@ package io.github.mortuusars.exposure.fabric;
 import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
+import io.github.mortuusars.exposure.client.gui.screen.camera.CameraConfigurationScreen;
 import io.github.mortuusars.exposure.client.gui.tooltip.CameraStandTooltip;
 import io.github.mortuusars.exposure.client.input.Keyboard;
 import io.github.mortuusars.exposure.client.render.*;
@@ -11,7 +12,6 @@ import io.github.mortuusars.exposure.client.gui.screen.ItemRenameScreen;
 import io.github.mortuusars.exposure.client.gui.screen.LightroomScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.AlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.LecternAlbumScreen;
-import io.github.mortuusars.exposure.client.gui.screen.camera.CameraAttachmentsScreen;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -34,8 +34,8 @@ public class ExposureFabricClient implements ClientModInitializer {
 
         Keyboard.registerKeymappings(KeyBindingHelper::registerKeyBinding);
 
-        MenuScreens.register(Exposure.MenuTypes.CAMERA_IN_HAND.get(), CameraAttachmentsScreen::new);
-        MenuScreens.register(Exposure.MenuTypes.CAMERA_ON_STAND.get(), CameraAttachmentsScreen::new);
+        MenuScreens.register(Exposure.MenuTypes.CAMERA_CONFIGURATION_IN_INVENTORY.get(), CameraConfigurationScreen::new);
+        MenuScreens.register(Exposure.MenuTypes.CAMERA_CONFIGURATION_ON_STAND.get(), CameraConfigurationScreen::new);
         MenuScreens.register(Exposure.MenuTypes.ALBUM.get(), AlbumScreen::new);
         MenuScreens.register(Exposure.MenuTypes.LECTERN_ALBUM.get(), LecternAlbumScreen::new);
         MenuScreens.register(Exposure.MenuTypes.LIGHTROOM.get(), LightroomScreen::new);

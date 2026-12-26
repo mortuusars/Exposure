@@ -2,6 +2,6 @@
   "predicate": {
     "items": "minecraft:red_stained_glass_pane"
   },
-  "attachment_tint": "B3312C",
+  "attachment_tint": "#C12F2A",
   "shader": "exposure:shaders/post/red_filter.json"
 }

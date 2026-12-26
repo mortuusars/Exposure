@@ -8,6 +8,9 @@ import io.github.mortuusars.exposure.world.entity.stand.FlashStand;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraControlledViewfinderInHand;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
+import io.github.mortuusars.exposure.world.inventory.container.CameraAttachmentContainer;
+import io.github.mortuusars.exposure.world.inventory.container.ItemAccess;
+import io.github.mortuusars.exposure.world.inventory.CameraConfigurationInInventoryMenu;
 import io.github.mortuusars.exposure.world.inventory.tooltip.CameraTooltip;
 import io.github.mortuusars.mortaar.util.color.Color;
 import io.github.mortuusars.exposure.world.camera.*;
@@ -24,7 +27,6 @@ import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.SensitiveFilmItem;
 import io.github.mortuusars.exposure.world.item.component.ImmutableItemStack;
-import io.github.mortuusars.exposure.world.inventory.CameraInHandAttachmentsMenu;
 import io.github.mortuusars.mortaar.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ClientboundCaptureStartPacket;
 import io.github.mortuusars.exposure.server.CameraInstance;
@@ -47,10 +49,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.MenuProvider;
+import net.minecraft.util.Unit;
+import net.minecraft.world.*;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -95,7 +95,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     protected Shutter shutter;
     protected Timer timer;
     protected Flash flash;
-    protected List<CameraAttachment<?>> attachments;
     protected List<ShutterSpeed> availableShutterSpeeds;
 
     public CameraItem(Properties properties) {
@@ -103,7 +102,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         this.shutter = createShutter();
         this.timer = createTimer();
         this.flash = createFlash();
-        this.attachments = defineAttachments();
         this.availableShutterSpeeds = defineShutterSpeeds();
     }
 
@@ -120,7 +118,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     protected @NotNull List<CameraAttachment<?>> defineAttachments() {
-        return List.of(CameraAttachment.FILM, CameraAttachment.FLASH, CameraAttachment.LENS, CameraAttachment.FILTER);
+        return List.of(
+              CameraAttachment.FILM,
+              CameraAttachment.MUFFLING,
+              CameraAttachment.FLASH,
+              CameraAttachment.LENS,
+              CameraAttachment.FILTER);
     }
 
     protected List<ShutterSpeed> defineShutterSpeeds() {
@@ -236,8 +239,13 @@ public class CameraItem extends Item implements ApplicationTargetItem {
         return availableShutterSpeeds;
     }
 
-    public List<CameraAttachment<?>> getAttachments() {
-        return attachments;
+    public List<List<CameraAttachment<?>>> getHotswapAttachmentsSlots() {
+        return List.of(
+              List.of(CameraAttachment.FILM),
+              List.of(CameraAttachment.MUFFLING, CameraAttachment.FLASH),
+              List.of(CameraAttachment.LENS),
+              List.of(CameraAttachment.FILTER)
+        );
     }
 
     public @NotNull FilmProperties getFilmProperties(ItemStack stack) {
@@ -340,11 +348,11 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     public boolean isDisassembled(ItemStack stack) {
-        return stack.getOrDefault(Exposure.DataComponents.CAMERA_DISASSEMBLED, false);
+        return stack.has(Exposure.DataComponents.CAMERA_DISASSEMBLED);
     }
 
     public void setDisassembled(ItemStack stack, boolean disassembled) {
-        stack.set(Exposure.DataComponents.CAMERA_DISASSEMBLED, disassembled ? true : null);
+        stack.set(Exposure.DataComponents.CAMERA_DISASSEMBLED, disassembled ? Unit.INSTANCE : null);
     }
 
     public long getLastActionTime(ItemStack stack) {
@@ -381,7 +389,6 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     public int calculateCooldownAfterShot(ItemStack stack, CaptureParameters captureParameters) {
         if (captureParameters.projection().isPresent()) return PROJECT_COOLDOWN;
-        //Ticks
         if (captureParameters.flash().wasUsed()) return getFlash().cooldown;
         return BASE_COOLDOWN;
     }
@@ -390,9 +397,29 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     @Override
     public boolean canApplyCarried(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
-        for (CameraAttachment<?> attachment : getAttachments()) {
-            if (attachment.accepts(carried) && (attachment.isEmpty(slot.getItem()) || carried.getCount() == 1)) {
-                return true;
+        if (isDisassembled(slot.getItem())) {
+            return false;
+        }
+
+        for (List<CameraAttachment<?>> attachmentSlot : getHotswapAttachmentsSlots()) {
+            for (CameraAttachment<?> type : attachmentSlot) {
+                if (type.accepts(carried) && (type.isEmpty(slot.getItem()) || carried.getCount() <= type.maxCount().get())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean shouldRenderSlotTooltipWhileCarrying(Player player, AbstractContainerMenu menu, Slot slot, ItemStack carried) {
+        // slightly different than `canApplyCarried` - showing tooltip for matched items even if we cannot insert them
+        // to see the camera state easier
+        for (List<CameraAttachment<?>> attachmentSlot : getHotswapAttachmentsSlots()) {
+            for (CameraAttachment<?> type : attachmentSlot) {
+                if (type.accepts(carried)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -431,7 +458,10 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack otherStack, Slot slot, ClickAction action, Player player, SlotAccess access) {
-        if (action != ClickAction.SECONDARY) return false;
+        if (action != ClickAction.SECONDARY
+              || !slot.allowModification(player)) {
+            return false;
+        }
 
         if (getShutter().isOpen(stack)) {
             player.playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f); // TODO: sound
@@ -451,55 +481,30 @@ public class CameraItem extends Item implements ApplicationTargetItem {
     }
 
     protected InteractionResult hotswap(CameraHolder holder, ItemStack stack, ItemStack otherStack, SlotAccess access) {
-        for (CameraAttachment<?> attachment : getAttachments()) {
-            ImmutableItemStack storedStack = attachment.get(stack);
-            int maxCount = attachment.maxCount().get();
+        var container = new CameraAttachmentContainer(getHotswapAttachmentsSlots(), new ItemAccess.Direct(stack));
 
-            // Remove
-            if (otherStack.isEmpty()) {
-                if (storedStack.isEmpty()) continue;
-
-                access.set(storedStack.get());
-                attachment.set(stack, ItemStack.EMPTY);
-                attachment.playRemoveSoundSided(holder.asHolderEntity());
-                return InteractionResult.SUCCESS;
-            }
-
-            if (attachment.accepts(otherStack)) {
-                // Insertion
-                if (storedStack.isEmpty() || ItemStack.isSameItemSameComponents(storedStack.get(), otherStack)) {
-                    int availableCount = Math.max(0, maxCount - storedStack.get().getCount());
-                    if (availableCount == 0) {
-                        holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f);
-                        return InteractionResult.FAIL; // No space
-                    }
-
-                    ItemStack insertedStack = otherStack.split(availableCount);
-                    insertedStack.setCount(insertedStack.getCount() + storedStack.get().getCount());
-                    attachment.set(stack, insertedStack);
-                    access.set(otherStack);
-                    attachment.playInsertSoundSided(holder.asHolderEntity());
+        if (otherStack.isEmpty()) {
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                CameraAttachmentContainer.Result result = container.extract(slot);
+                if (result.type() != null) {
+                    result.type().playRemoveSoundSided(holder.asHolderEntity());
+                    access.set(result.returnStack());
                     return InteractionResult.SUCCESS;
                 }
-
-                // Swap
-
-                if (otherStack.getCount() > maxCount) {
-                    holder.asHolderEntity().playSound(Exposure.SoundEvents.CAMERA_LENS_CLICK.get(), 0.9f, 1f);
-                    return InteractionResult.FAIL; // Cannot swap when holding more than can be inserted
-                }
-
-                ItemStack returnedStack = storedStack.get();
-                attachment.set(stack, otherStack);
-                access.set(returnedStack);
-                attachment.playInsertSoundSided(holder.asHolderEntity());
+            }
+        } else {
+            CameraAttachmentContainer.Result result = container.insertOrSwap(otherStack);
+            if (result.type() != null) {
+                result.type().playInsertSoundSided(holder.asHolderEntity());
+                access.set(result.returnStack());
                 return InteractionResult.SUCCESS;
             }
         }
+
         return InteractionResult.PASS;
     }
 
-    public InteractionResultHolder<ItemStack> openCameraAttachments(@NotNull Player player, ItemStack stack, boolean openedFromGUI) {
+    public InteractionResultHolder<ItemStack> openCameraAttachments(@NotNull Player player, ItemStack stack) {
         Preconditions.checkArgument(stack.getItem() instanceof CameraItem, "%s is not a CameraItem.", stack);
 
         int cameraSlot = getMatchingSlotInInventory(player.getInventory(), stack);
@@ -508,10 +513,10 @@ public class CameraItem extends Item implements ApplicationTargetItem {
             return InteractionResultHolder.fail(stack);
         }
 
-        return openCameraAttachments(player, cameraSlot, openedFromGUI);
+        return openCameraAttachments(player, cameraSlot);
     }
 
-    public InteractionResultHolder<ItemStack> openCameraAttachments(@NotNull Player player, int slotIndex, boolean openedFromGUI) {
+    public InteractionResultHolder<ItemStack> openCameraAttachments(@NotNull Player player, int slotIndex) {
         Preconditions.checkArgument(slotIndex >= 0,
               "slotIndex '%s' is invalid. Should be larger than 0", slotIndex);
         ItemStack stack = player.getInventory().getItem(slotIndex);
@@ -538,13 +543,12 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
                 @Override
                 public @NotNull AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player player) {
-                    return new CameraInHandAttachmentsMenu(containerId, playerInventory, slotIndex, openedFromGUI);
+                    return new CameraConfigurationInInventoryMenu(containerId, playerInventory, slotIndex);
                 }
             };
 
             Platform.openMenu(serverPlayer, menuProvider, buffer -> {
                 buffer.writeInt(slotIndex);
-                buffer.writeBoolean(openedFromGUI);
             });
         }
 
@@ -610,7 +614,7 @@ public class CameraItem extends Item implements ApplicationTargetItem {
 
         if (player.getExposureViewfinder() == null) {
             if (player.isSecondaryUseActive()) {
-                return openCameraAttachments(player, stack, false);
+                return openCameraAttachments(player, stack);
             }
 
             if (!level.isClientSide()) {

@@ -52,6 +52,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -59,6 +60,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.inventory.MenuType;
@@ -106,7 +108,6 @@ public class Exposure {
         Register.serverboundPacket(ServerboundAlbumSignPacket.TYPE, ServerboundAlbumSignPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundAlbumSyncNotePacket.TYPE, ServerboundAlbumSyncNotePacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundViewfinderSetSettingPacket.TYPE, ServerboundViewfinderSetSettingPacket.STREAM_CODEC);
-        Register.serverboundPacket(ServerboundOpenCameraAttachmentsInCreativePacket.TYPE, ServerboundOpenCameraAttachmentsInCreativePacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundExposureRequestPacket.TYPE, ServerboundExposureRequestPacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundViewfinderActivatePacket.TYPE, ServerboundViewfinderActivatePacket.STREAM_CODEC);
         Register.serverboundPacket(ServerboundInterplanarProjectionFinishedPacket.TYPE, ServerboundInterplanarProjectionFinishedPacket.STREAM_CODEC);
@@ -299,8 +300,8 @@ public class Exposure {
         public static final DataComponentType<Boolean> CAMERA_ACTIVE = REGISTRAR.dataComponentType("camera_active",
               arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
-        public static final DataComponentType<Boolean> CAMERA_DISASSEMBLED = REGISTRAR.dataComponentType("camera_disassembled",
-              arg -> arg.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+        public static final DataComponentType<Unit> CAMERA_DISASSEMBLED = REGISTRAR.dataComponentType("camera_disassembled",
+              arg -> arg.networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 
         public static final DataComponentType<Long> CAMERA_LAST_ACTION_TIME = REGISTRAR.dataComponentType("camera_last_action_time",
               arg -> arg.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
@@ -463,13 +464,20 @@ public class Exposure {
     }
 
     public static class MenuTypes {
-        public static final Supplier<MenuType<CameraInHandAttachmentsMenu>> CAMERA_IN_HAND = REGISTRAR.menuType("camera_in_hand", CameraInHandAttachmentsMenu::fromBuffer);
-        public static final Supplier<MenuType<CameraOnStandAttachmentsMenu>> CAMERA_ON_STAND = REGISTRAR.menuType("camera_on_stand", CameraOnStandAttachmentsMenu::fromNetwork);
-        public static final Supplier<MenuType<AlbumMenu>> ALBUM = REGISTRAR.menuType("album", AlbumMenu::fromBuffer);
-        public static final Supplier<MenuType<SignedAlbumMenu>> SIGNED_ALBUM = REGISTRAR.menuType("signed_album", SignedAlbumMenu::fromBuffer);
-        public static final Supplier<MenuType<LecternAlbumMenu>> LECTERN_ALBUM = REGISTRAR.menuType("lectern_album", LecternAlbumMenu::new);
-        public static final Supplier<MenuType<LightroomMenu>> LIGHTROOM = REGISTRAR.menuType("lightroom", LightroomMenu::fromBuffer);
-        public static final Supplier<MenuType<ItemRenameMenu>> ITEM_RENAME = REGISTRAR.menuType("item_rename", ItemRenameMenu::fromBuffer);
+        public static final Supplier<MenuType<CameraConfigurationInInventoryMenu>> CAMERA_CONFIGURATION_IN_INVENTORY =
+              REGISTRAR.menuType("camera_configuration_in_inventory", CameraConfigurationInInventoryMenu::fromNetwork);
+        public static final Supplier<MenuType<CameraConfigurationOnStandMenu>> CAMERA_CONFIGURATION_ON_STAND =
+              REGISTRAR.menuType("camera_configuration_on_stand", CameraConfigurationOnStandMenu::fromNetwork);
+        public static final Supplier<MenuType<AlbumMenu>> ALBUM =
+              REGISTRAR.menuType("album", AlbumMenu::fromBuffer);
+        public static final Supplier<MenuType<SignedAlbumMenu>> SIGNED_ALBUM =
+              REGISTRAR.menuType("signed_album", SignedAlbumMenu::fromBuffer);
+        public static final Supplier<MenuType<LecternAlbumMenu>> LECTERN_ALBUM =
+              REGISTRAR.menuType("lectern_album", LecternAlbumMenu::new);
+        public static final Supplier<MenuType<LightroomMenu>> LIGHTROOM =
+              REGISTRAR.menuType("lightroom", LightroomMenu::fromBuffer);
+        public static final Supplier<MenuType<ItemRenameMenu>> ITEM_RENAME =
+              REGISTRAR.menuType("item_rename", ItemRenameMenu::fromBuffer);
 
         static void init() {
         }

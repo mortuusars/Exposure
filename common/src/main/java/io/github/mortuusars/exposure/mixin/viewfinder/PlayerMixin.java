@@ -43,9 +43,10 @@ public abstract class PlayerMixin extends LivingEntity implements ViewfinderOper
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void onTick(CallbackInfo ci) {
+        Player player = (Player)(Object)this;
         if (!level().isClientSide()
               && exposure$controlledViewfinder != null
-              && !exposure$controlledViewfinder.stillValid()) {
+              && !exposure$controlledViewfinder.stillValid(player)) {
             closeExposureViewfinder();
         }
     }

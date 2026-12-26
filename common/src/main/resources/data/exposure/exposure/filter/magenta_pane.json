@@ -2,6 +2,6 @@
   "predicate": {
     "items": "minecraft:magenta_stained_glass_pane"
   },
-  "attachment_tint": "C354CD",
+  "attachment_tint": "#C354CD",
   "shader": "exposure:shaders/post/magenta_tint.json"
 }

@@ -1,0 +1,16 @@
+{
+  "animation": {
+    "frametime": 10,
+    "interpolate": true,
+    "frames": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

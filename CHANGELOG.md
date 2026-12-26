@@ -1,6 +1,11 @@
 # Changelog
 
 ## UNRELEASED
+- Redesigned Camera Configuration screen
+  - Updated visuals
+  - Added several new hoverable Camera parts with information
+  - Removed tutorial toasts
+
 - **Camera** tooltip now shows the installed attachments, similar to a **Bundle**
 - Improved **Camera** right-click behavior in inventory 
   - A **'+'** symbol will be shown on the item when carrying a valid attachment item
@@ -44,6 +49,7 @@ Config:
 - Removed `right_click_attachments_screen` config option
 - Removed `right_click_hotswap` config option
 - Removed `camera_shows_film_bar` config option
+- Removed `attachments_show_info_toast` and `attachments_show_wiki_toast` config options
 
 ## 1.9.21 - 2026-11-09
 - Viewfinder opening/closing sounds will now properly play from camera position (if on the stand, for example), rather than from the player in some cases 

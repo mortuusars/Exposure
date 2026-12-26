@@ -22,7 +22,7 @@ public class CameraClientTooltip implements ClientTooltipComponent {
     public static final ResourceLocation SEPARATOR_SPRITE = Exposure.resource("tooltip/camera/separator");
 
     protected final ItemStack cameraStack;
-    protected final ItemStack flashStack;
+    protected final ItemStack flashOrMufflingStack;
     protected final ItemStack lensStack;
     protected final ItemStack filterStack;
     protected final ItemStack filmStack;
@@ -31,12 +31,14 @@ public class CameraClientTooltip implements ClientTooltipComponent {
 
     public CameraClientTooltip(CameraTooltip tooltip) {
         cameraStack = tooltip.stack();
-        filmStack = CameraAttachment.FILM.get(tooltip.stack()).get();
-        flashStack = CameraAttachment.FLASH.get(tooltip.stack()).get();
-        lensStack = CameraAttachment.LENS.get(tooltip.stack()).get();
-        filterStack = CameraAttachment.FILTER.get(tooltip.stack()).get();
+        filmStack = CameraAttachment.FILM.get(cameraStack).get();
+        flashOrMufflingStack = CameraAttachment.FLASH.isPresent(cameraStack)
+              ? CameraAttachment.FLASH.get(cameraStack).get()
+              : CameraAttachment.MUFFLING.get(cameraStack).get();
+        lensStack = CameraAttachment.LENS.get(cameraStack).get();
+        filterStack = CameraAttachment.FILTER.get(cameraStack).get();
 
-        rightSideItems = Stream.of(flashStack, lensStack, filterStack)
+        rightSideItems = Stream.of(flashOrMufflingStack, lensStack, filterStack)
               .filter(stack -> !stack.isEmpty())
               .toList();
         isOnStand = cameraStack.getEntityRepresentation() instanceof CameraStand;

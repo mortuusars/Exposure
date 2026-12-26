@@ -6,7 +6,7 @@ import io.github.mortuusars.exposure.PlatformHelper;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ControlledViewfinderOnStand;
 import io.github.mortuusars.exposure.world.entity.viewfinder.CameraHolder;
 import io.github.mortuusars.exposure.world.entity.viewfinder.ViewfinderOperator;
-import io.github.mortuusars.exposure.world.inventory.CameraOnStandAttachmentsMenu;
+import io.github.mortuusars.exposure.world.inventory.CameraConfigurationOnStandMenu;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
 import io.github.mortuusars.exposure.world.item.camera.CameraAttachment;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -236,7 +236,7 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
         //TODO: review
         return (getOperator() == null || player.equals(getOperator())) && level().players().stream()
               .filter(pl -> !pl.equals(player))
-              .noneMatch(pl -> pl.containerMenu instanceof CameraOnStandAttachmentsMenu);
+              .noneMatch(pl -> pl.containerMenu instanceof CameraConfigurationOnStandMenu);
     }
 
     public InteractionResult openAttachmentsMenu(Player player, InteractionHand hand) {
@@ -272,7 +272,7 @@ public class CameraStand extends ViewfinderStand implements CameraHolder {
 
                 @Override
                 public @NotNull AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player player) {
-                    return new CameraOnStandAttachmentsMenu(containerId, playerInventory, CameraStand.this);
+                    return new CameraConfigurationOnStandMenu(containerId, playerInventory, CameraStand.this);
                 }
             };
 

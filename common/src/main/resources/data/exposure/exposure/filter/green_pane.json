@@ -2,6 +2,6 @@
   "predicate": {
     "items": "minecraft:green_stained_glass_pane"
   },
-  "attachment_tint": "3B511A",
+  "attachment_tint": "#659024",
   "shader": "exposure:shaders/post/green_filter.json"
 }

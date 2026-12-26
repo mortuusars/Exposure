@@ -30,7 +30,7 @@ public abstract class ControlledViewfinder {
 
     public abstract void activate(@Nullable Player player);
 
-    public abstract boolean stillValid();
+    public abstract boolean stillValid(Player player);
 
     public abstract Packet createClientboundPacket();
 }

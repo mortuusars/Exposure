@@ -4,7 +4,6 @@ import io.github.mortuusars.exposure.client.capture.task.UrlLoading;
 import io.github.mortuusars.exposure.client.viewfinder.camera.SelfieArmorVisibility;
 import io.github.mortuusars.exposure.world.block.FlashBlock;
 import io.github.mortuusars.exposure.world.camera.component.FocalRange;
-import io.github.mortuusars.mortaar.util.color.Color;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -299,10 +298,6 @@ public class Config {
         public static final ModConfigSpec.BooleanValue EXPORT_ORGANIZE_BY_WORLD;
         public static final ModConfigSpec.IntValue EXPORT_SIZE_MULTIPLIER;
 
-        // MISC
-        public static final ModConfigSpec.BooleanValue ATTACHMENTS_SHOW_INFO_TOAST;
-        public static final ModConfigSpec.BooleanValue ATTACHMENTS_SHOW_WIKI_TOAST;
-
         static {
             ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -489,30 +484,7 @@ public class Config {
                 builder.pop();
             }
 
-            {
-                builder.push("tutorial");
-                ATTACHMENTS_SHOW_INFO_TOAST = builder
-                        .comment("Toast that teaches hovering mouse over camera parts will be shown when attachments menu is first opened. Default: true.",
-                                "*This setting will be automatically set to false on first show.*")
-                        .define("attachments_show_info_toast", true);
-                ATTACHMENTS_SHOW_WIKI_TOAST = builder
-                        .comment("Toast that teaches wiki opening will be shown when attachments menu is first opened, after info toast. Default: true.",
-                                "*This setting will be automatically set to false on first show.*")
-                        .define("attachments_show_wiki_toast", true);
-                builder.pop();
-            }
-
             SPEC = builder.build();
-        }
-    }
-
-    public static int getColor(ModConfigSpec.ConfigValue<String> config) {
-        String value = config.get();
-        try {
-            return Color.fromHex(value).getARGB();
-        } catch (Exception e) {
-            Exposure.LOGGER.error("{} is not valid ARGB color. {}", value, String.join("/", config.getPath()));
-            return 0;
         }
     }
 }

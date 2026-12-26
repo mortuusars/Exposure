@@ -45,8 +45,8 @@ public class ControlledViewfinderOnStand extends ControlledViewfinder {
     }
 
     @Override
-    public boolean stillValid() {
-        return getStand().stillValid();
+    public boolean stillValid(Player player) {
+        return getStand().stillValid(player);
     }
 
     @Override

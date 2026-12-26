@@ -71,7 +71,7 @@ public class CameraControlledViewfinderInHand extends ControlledViewfinderInHand
     }
 
     @Override
-    public boolean stillValid() {
+    public boolean stillValid(Player player) {
         ItemStack item = getItem();
         return item.getItem() instanceof CameraItem && cameraId.matches(item);
     }

@@ -2,6 +2,6 @@
   "predicate": {
     "items": "minecraft:brown_stained_glass_pane"
   },
-  "attachment_tint": "51301A",
+  "attachment_tint": "#51301A",
   "shader": "exposure:shaders/post/brown_tint.json"
 }

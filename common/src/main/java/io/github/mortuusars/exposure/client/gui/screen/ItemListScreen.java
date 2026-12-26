@@ -12,23 +12,26 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 public class ItemListScreen extends Screen {
     public static final ResourceLocation TEXTURE = Exposure.resource("textures/gui/item_list.png");
 
-    protected final Screen parent;
+    protected final @Nullable Screen parent;
     protected final List<ItemStack> items;
     protected final int rowsCount;
     protected final Animation openingAnimation;
@@ -46,7 +49,7 @@ public class ItemListScreen extends Screen {
 
     protected long openedAt;
 
-    public ItemListScreen(Screen parent, Component title, List<ItemStack> items) {
+    public ItemListScreen(@Nullable Screen parent, Component title, List<ItemStack> items) {
         super(title);
         this.parent = parent;
         this.items = items;
@@ -56,6 +59,10 @@ public class ItemListScreen extends Screen {
 
         this.openedAt = Util.getMillis();
 
+        init(items, rows);
+    }
+
+    private void init(List<ItemStack> items, List<List<ItemStack>> rows) {
         SimpleContainer container = new SimpleContainer(items.toArray(ItemStack[]::new));
 
         int rowX = 8;
@@ -84,8 +91,18 @@ public class ItemListScreen extends Screen {
 
             rowY += 18;
         }
+    }
 
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.GENERIC_CLICK.get(), 1f));
+    public static void show(Component title, List<ItemStack> items) {
+        ItemListScreen screen = new ItemListScreen(Minecrft.get().screen, title, items);
+        Minecrft.get().setScreen(screen);
+    }
+
+    public static void show(Component title, TagKey<Item> tag) {
+        List<ItemStack> items = StreamSupport.stream(BuiltInRegistries.ITEM.getTagOrEmpty(tag).spliterator(), false)
+              .map(ItemStack::new)
+              .toList();
+        show(title, items);
     }
 
     @Override

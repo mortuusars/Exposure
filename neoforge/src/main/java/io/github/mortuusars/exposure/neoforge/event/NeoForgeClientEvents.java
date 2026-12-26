@@ -3,12 +3,12 @@ package io.github.mortuusars.exposure.neoforge.event;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
 import io.github.mortuusars.exposure.client.ExposureClientReloadListener;
+import io.github.mortuusars.exposure.client.gui.screen.camera.CameraConfigurationScreen;
 import io.github.mortuusars.exposure.client.gui.tooltip.CameraStandTooltip;
 import io.github.mortuusars.exposure.client.input.Keyboard;
 import io.github.mortuusars.exposure.client.gui.screen.ItemRenameScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.AlbumScreen;
 import io.github.mortuusars.exposure.client.gui.screen.album.LecternAlbumScreen;
-import io.github.mortuusars.exposure.client.gui.screen.camera.CameraAttachmentsScreen;
 import io.github.mortuusars.exposure.client.gui.screen.LightroomScreen;
 import io.github.mortuusars.exposure.client.render.*;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
@@ -34,8 +34,8 @@ public class NeoForgeClientEvents {
 
         @SubscribeEvent
         public static void registerMenuScreens(RegisterMenuScreensEvent event) {
-            event.register(Exposure.MenuTypes.CAMERA_IN_HAND.get(), CameraAttachmentsScreen::new);
-            event.register(Exposure.MenuTypes.CAMERA_ON_STAND.get(), CameraAttachmentsScreen::new);
+            event.register(Exposure.MenuTypes.CAMERA_CONFIGURATION_IN_INVENTORY.get(), CameraConfigurationScreen::new);
+            event.register(Exposure.MenuTypes.CAMERA_CONFIGURATION_ON_STAND.get(), CameraConfigurationScreen::new);
             event.register(Exposure.MenuTypes.ALBUM.get(), AlbumScreen::new);
             event.register(Exposure.MenuTypes.LECTERN_ALBUM.get(), LecternAlbumScreen::new);
             event.register(Exposure.MenuTypes.LIGHTROOM.get(), LightroomScreen::new);

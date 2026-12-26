@@ -88,6 +88,11 @@ dependencies {
 
 loom {
     runs {
+        client2 {
+            inherit client
+            name "Second Client"
+            programArgs "--username", "AnotherDev"
+        }
 
         data {
             data()
@@ -105,6 +110,13 @@ loom {
             programArgs('nogui')
             property('wiki_exporter.enabled', 'true')
         }
+    }
+}
+
+sourceSets {
+    main {
+        resources.srcDir project(":common").file("src/main/resources")
+        resources.srcDir project(":common").file("src/generated/resources")
     }
 }
 

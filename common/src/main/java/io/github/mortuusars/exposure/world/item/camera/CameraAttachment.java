@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.*;
 
@@ -22,8 +23,10 @@ public record CameraAttachment<T>(ResourceLocation id,
                                   Predicate<ItemStack> validItems,
                                   Class<T> itemType,
                                   Supplier<Integer> maxCount,
+                                  List<String> groups,
                                   Optional<SoundEffect> insertedSound,
                                   Optional<SoundEffect> removedSound) {
+    public static final String GROUP_BODY = "body";
 
     public static final CameraAttachment<FilmRollItem> FILM = new CameraAttachment<>(
           Exposure.resource("film"),
@@ -31,52 +34,45 @@ public record CameraAttachment<T>(ResourceLocation id,
           stack -> stack.getItem() instanceof FilmRollItem,
           FilmRollItem.class,
           () -> 1,
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_INSERT, 0.9F, 1F),
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_REMOVE, 0.7F, 1F));
-    public static final CameraAttachment<Item> FLASH = new CameraAttachment<>(
-          Exposure.resource("flash"),
-          Exposure.DataComponents.FLASH,
-          stack -> stack.is(Exposure.Tags.Items.FLASHES),
-          Item.class,
-          () -> 1,
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_INSERT, 0.6F, 1.15F),
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_REMOVE, 0.35F, 0.95F));
-    public static final CameraAttachment<Item> LENS = new CameraAttachment<>(
-          Exposure.resource("lens"),
-          Exposure.DataComponents.LENS,
-          stack -> stack.is(Exposure.Tags.Items.LENSES),
-          Item.class,
-          () -> 1,
-          new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_INSERT),
-          new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_REMOVE));
-    public static final CameraAttachment<Item> FILTER = new CameraAttachment<>(
-          Exposure.resource("filter"),
-          Exposure.DataComponents.FILTER,
-          stack -> stack.is(Exposure.Tags.Items.FILTERS),
-          Item.class,
-          () -> 1,
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_INSERT),
-          new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_REMOVE, 0.5F));
+          List.of(),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_INSERT, 0.9F, 1F)),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FILM_REMOVE, 0.7F, 1F)));
     public static final CameraAttachment<Item> MUFFLING = new CameraAttachment<>(
           Exposure.resource("muffling"),
           Exposure.DataComponents.MUFFLING,
           stack -> stack.is(Exposure.Tags.Items.MUFFLING),
           Item.class,
           () -> 1,
-          new SoundEffect(() -> SoundEvents.WOOL_PLACE, 0.6F, 1.15F),
-          new SoundEffect(() -> SoundEvents.WOOL_BREAK, 0.35F, 0.95F));
-
-    // --
-
-    public CameraAttachment(ResourceLocation id,
-                            DataComponentType<ImmutableItemStack> component,
-                            Predicate<ItemStack> validItems,
-                            Class<T> itemType,
-                            Supplier<Integer> maxCount,
-                            SoundEffect insertedSound,
-                            SoundEffect removedSound) {
-        this(id, component, validItems, itemType, maxCount, Optional.of(insertedSound), Optional.of(removedSound));
-    }
+          List.of(GROUP_BODY),
+          Optional.of(new SoundEffect(() -> SoundEvents.WOOL_PLACE, 0.6F, 1.15F)),
+          Optional.of(new SoundEffect(() -> SoundEvents.WOOL_BREAK, 0.35F, 0.95F)));
+    public static final CameraAttachment<Item> FLASH = new CameraAttachment<>(
+          Exposure.resource("flash"),
+          Exposure.DataComponents.FLASH,
+          stack -> stack.is(Exposure.Tags.Items.FLASHES),
+          Item.class,
+          () -> 1,
+          List.of(GROUP_BODY),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_INSERT, 0.6F, 1.15F)),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FLASH_REMOVE, 0.35F, 0.95F)));
+    public static final CameraAttachment<Item> LENS = new CameraAttachment<>(
+          Exposure.resource("lens"),
+          Exposure.DataComponents.LENS,
+          stack -> stack.is(Exposure.Tags.Items.LENSES),
+          Item.class,
+          () -> 1,
+          List.of(),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_INSERT)),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_LENS_REMOVE)));
+    public static final CameraAttachment<Item> FILTER = new CameraAttachment<>(
+          Exposure.resource("filter"),
+          Exposure.DataComponents.FILTER,
+          stack -> stack.is(Exposure.Tags.Items.FILTERS),
+          Item.class,
+          () -> 1,
+          List.of(),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_INSERT)),
+          Optional.of(new SoundEffect(Exposure.SoundEvents.CAMERA_FILTER_REMOVE, 0.5F)));
 
     // --
 
@@ -98,6 +94,10 @@ public record CameraAttachment<T>(ResourceLocation id,
 
         stack.set(component, attachment.isEmpty() ? null : new ImmutableItemStack(attachment));
         return true;
+    }
+
+    public boolean isCompatibleWith(CameraAttachment<?> other) {
+        return groups().stream().noneMatch(other.groups()::contains);
     }
 
     // --

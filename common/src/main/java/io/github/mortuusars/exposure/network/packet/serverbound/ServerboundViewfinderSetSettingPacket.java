@@ -31,7 +31,7 @@ public record ServerboundViewfinderSetSettingPacket(CameraSetting<?> setting, by
 
     @Override
     public boolean handle(PacketFlow direction, Player player) {
-        if (player.getExposureViewfinder() instanceof ControlledViewfinder viewfinder && viewfinder.stillValid()) {
+        if (player.getExposureViewfinder() instanceof ControlledViewfinder viewfinder && viewfinder.stillValid(player)) {
             setting.decodeAndChange(viewfinder, encodedValue);
             if (viewfinder instanceof ControlledViewfinderOnStand onStand) {
                 onStand.getStand().forceItemUpdateOnClient();
