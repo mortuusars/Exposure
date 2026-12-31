@@ -27,6 +27,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -48,6 +49,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -188,16 +190,19 @@ public class LightroomBlockEntity extends BaseContainerBlockEntity implements Wo
     }
 
     public void setSelectedFrameIndex(int index) {
+        ItemStack filmStack = getItem(Lightroom.FILM_SLOT);
+        if (filmStack.getItem() instanceof DevelopedFilmItem developedFilm) {
+            List<Frame> frames = developedFilm.getStoredFrames(filmStack);
+            index = frames.isEmpty() ? 0 : Mth.clamp(index, 0, frames.size() - 1);
+            selectedFrame = developedFilm.hasFrameAt(filmStack, index) ? frames.get(index) : null;
+        } else {
+            index = 0;
+            selectedFrame = null;
+        }
+
         if (selectedFrameIndex != index) {
             selectedFrameIndex = index;
             stopPrintingProcess();
-        }
-
-        ItemStack filmStack = getItem(Lightroom.FILM_SLOT);
-        if (filmStack.getItem() instanceof DevelopedFilmItem developedFilm && developedFilm.hasFrameAt(filmStack, getSelectedFrameIndex())) {
-            selectedFrame = developedFilm.getStoredFrames(filmStack).get(getSelectedFrameIndex());
-        } else {
-            selectedFrame = null;
         }
     }
 

@@ -412,8 +412,13 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
     }
 
     public void changeFrame(PagingDirection navigation) {
-        if ((navigation == PagingDirection.PREVIOUS && getMenu().getSelectedFrame() == 0)
-                || (navigation == PagingDirection.NEXT && getMenu().getSelectedFrame() == getMenu().getTotalFramesCount() - 1)) {
+        int framesCount = getMenu().getTotalFramesCount();
+        if (framesCount <= 1) {
+            return;
+        }
+
+        int newFrame = getMenu().getSelectedFrame() + navigation.getValue();
+        if (newFrame < 0 || newFrame >= framesCount) {
             return;
         }
 
@@ -426,7 +431,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
                 1f, ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
 
         // Update block entity clientside to faster update advance frame arrows:
-        getMenu().getBlockEntity().setSelectedFrameIndex(getMenu().getBlockEntity().getSelectedFrameIndex() + (navigation == PagingDirection.NEXT ? 1 : -1));
+        getMenu().getBlockEntity().setSelectedFrameIndex(newFrame);
     }
 
     private void enterFrameInspectMode() {

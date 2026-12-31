@@ -45,7 +45,7 @@ public interface FilmItem {
     }
 
     default boolean hasFrameAt(ItemStack stack, int index) {
-        return getStoredFrames(stack).size() > index;
+        return index >= 0 && index < getStoredFrames(stack).size();
     }
 
     default float getFullness(ItemStack stack) {

@@ -184,11 +184,10 @@ public class LightroomMenu extends AbstractContainerMenu {
 
         if (buttonId == PREVIOUS_FRAME_BUTTON_ID || buttonId == NEXT_FRAME_BUTTON_ID) {
             int framesCount = getTotalFramesCount();
-            if (framesCount > 0 && !player.level().isClientSide()) {
+            if (framesCount > 0) {
                 int selectedFrame = data.get(LightroomBlockEntity.CONTAINER_DATA_SELECTED_FRAME_ID);
                 int change = buttonId == NEXT_FRAME_BUTTON_ID ? 1 : -1;
-                selectedFrame = selectedFrame + change;
-                selectedFrame = Mth.clamp(selectedFrame, 0, framesCount - 1);
+                selectedFrame = Mth.clamp(selectedFrame + change, 0, framesCount - 1);
                 data.set(LightroomBlockEntity.CONTAINER_DATA_SELECTED_FRAME_ID, selectedFrame);
             }
             return true;
